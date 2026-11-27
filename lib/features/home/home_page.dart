@@ -4,7 +4,9 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/engine.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/store/app_store.dart';
@@ -117,6 +119,17 @@ class _HomePageState extends ConsumerState<HomePage> {
             _StatsGrid(progress: progress, resisted: app.resistedCount),
             const SizedBox(height: 16),
             _NextMilestone(progress: progress),
+            const SizedBox(height: 16),
+            _GoalCard(progress: progress),
+            const SizedBox(height: 12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                onPressed: () => _share(context, progress),
+                icon: const Icon(Icons.ios_share_rounded, size: 18),
+                label: Text(context.tr('shareProgress')),
+              ),
+            ),
             const SizedBox(height: 16),
             _InfoCard(
               icon: Icons.favorite_rounded,
@@ -494,6 +507,141 @@ class _InfoCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+void _share(BuildContext context, Progress progress) {
+  final box = context.findRenderObject() as RenderBox?;
+  SharePlus.instance.share(ShareParams(
+    text: context.tr('shareProgressText', {
+      'days': '${progress.smokeFree.inDays}',
+      'saved': formatMoney(
+          context, progress.moneySaved, progress.profile.currency),
+      'name': context.tr('appName'),
+      'url': AppConfig.playStoreUrl,
+    }),
+    sharePositionOrigin:
+        box == null ? null : box.localToGlobal(Offset.zero) & box.size,
+  ));
+}
+
+/// Savings goal: what the money is for, with a progress bar.
+class _GoalCard extends ConsumerWidget {
+  const _GoalCard({required this.progress});
+  final Progress progress;
+
+  Future<void> _edit(BuildContext context, WidgetRef ref) async {
+    final p = ref.read(appProvider).profile;
+    final name = TextEditingController(text: p.goalName);
+    final amount = TextEditingController(
+        text: p.goalAmount > 0 ? p.goalAmount.round().toString() : '');
+    final ctrl = ref.read(appProvider.notifier);
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (ctx) => Padding(
+        padding: EdgeInsets.fromLTRB(
+            20, 0, 20, 20 + MediaQuery.of(ctx).viewInsets.bottom),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(ctx.tr('goalSetPrompt'),
+                style: Theme.of(ctx)
+                    .textTheme
+                    .titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w800)),
+            const SizedBox(height: 12),
+            TextField(
+              controller: name,
+              decoration: InputDecoration(labelText: ctx.tr('goalName')),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: amount,
+              keyboardType: TextInputType.number,
+              decoration: InputDecoration(labelText: ctx.tr('goalAmount')),
+            ),
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: () {
+                final a = double.tryParse(amount.text.trim()) ?? 0;
+                ctrl.updateProfile(ref.read(appProvider).profile.copyWith(
+                    goalName: name.text.trim(), goalAmount: a));
+                Navigator.pop(ctx);
+              },
+              child: Text(ctx.tr('goalSave')),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = Theme.of(context);
+    final p = progress.profile;
+    final has = p.goalAmount > 0;
+    final saved = progress.moneySaved;
+    final ratio = has ? (saved / p.goalAmount).clamp(0.0, 1.0) : 0.0;
+    final money = AppColors.money(context);
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: () => _edit(context, ref),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(children: [
+                Icon(Icons.flag_rounded, color: money),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                      has && p.goalName.isNotEmpty
+                          ? p.goalName
+                          : context.tr('goalTitle'),
+                      style: theme.textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w800)),
+                ),
+                Icon(Icons.edit_outlined,
+                    size: 18, color: theme.colorScheme.onSurfaceVariant),
+              ]),
+              const SizedBox(height: 10),
+              if (!has)
+                Text(context.tr('goalSetPrompt'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant))
+              else ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 10,
+                    color: money,
+                    backgroundColor: theme.colorScheme.surfaceContainerHighest,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                    ratio >= 1
+                        ? context.tr('goalReached')
+                        : context.tr('goalProgress', {
+                            'saved': formatMoney(context, saved, p.currency),
+                            'target':
+                                formatMoney(context, p.goalAmount, p.currency),
+                          }),
+                    style: theme.textTheme.bodyMedium
+                        ?.copyWith(fontWeight: FontWeight.w600)),
+              ],
+            ],
+          ),
         ),
       ),
     );

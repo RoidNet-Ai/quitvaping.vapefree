@@ -18,7 +18,7 @@
 🛠️ Clearer text and colors, easier to read
 ⭐ Enjoying the app? Your rating helps us grow!
 
-**Full description** (3908/4000):
+**Full description** (3962/4000):
 
 🚫 Quit Vaping: Vape Free Tracker - Quit Vaping Day by Day
 
@@ -66,6 +66,7 @@ Your quit vaping data stays on your phone. No account is needed to start. Choose
 
 ✅ Free to download and use
 ✅ English and Arabic
+✅ Daily reminders, savings goal and quit line support
 ✅ Light and dark themes
 ✅ No sign-up needed to quit vaping
 

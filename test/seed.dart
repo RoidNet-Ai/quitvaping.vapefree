@@ -22,6 +22,10 @@ AppState seedState({bool arabic = false}) {
       puffsPerUnit: 600,
       nicotineMgPerUnit: 40,
       bestStreakMs: const Duration(days: 5).inMilliseconds,
+      goalName: arabic ? 'رحلة عائلية' : 'Weekend away',
+      goalAmount: 200,
+      buddyName: arabic ? 'أحمد' : 'Sam',
+      buddyPhone: '+1 555 0100',
       reasons: arabic
           ? const ['عائلتي', 'تنفس أسهل', 'التحرر من الإدمان']
           : const ['My family', 'Breathe easier', 'Save money'],

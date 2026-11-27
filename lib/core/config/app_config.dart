@@ -2,7 +2,7 @@
 class AppConfig {
   static const String appNameEn = 'Quit Vaping: Vape Free';
   static const String appNameAr = 'ترك التدخين الإلكتروني: بدون فيب';
-  static const String packageName = 'com.roidnet.invoice';
+  static const String packageName = 'com.roidnet.quitvaping.vapefree';
 
   static String get packageSuffix =>
       packageName.replaceFirst('com.roidnet.', '');

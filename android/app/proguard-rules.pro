@@ -3,3 +3,7 @@
 -keepattributes *Annotation*, Signature, InnerClasses, EnclosingMethod
 -dontwarn com.google.android.play.core.**
 -keepclassmembers enum * { *; }
+-keep class com.dexterous.** { *; }
+-dontwarn com.dexterous.**
+-keep class com.google.gson.** { *; }
+-keep class * extends com.google.gson.reflect.TypeToken

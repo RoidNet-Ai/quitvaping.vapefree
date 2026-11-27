@@ -389,7 +389,13 @@ class _CravingPageState extends ConsumerState<CravingPage>
                   color: scheme.onSurfaceVariant,
                   fontStyle: FontStyle.italic)),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
+        TextButton.icon(
+          onPressed: () => context.push('/support'),
+          icon: const Icon(Icons.support_agent_rounded),
+          label: Text(context.tr('supportTile')),
+        ),
+        const SizedBox(height: 8),
         OutlinedButton(
           onPressed: _finishCountdown,
           child: Text(context.tr('sosEndEarly')),

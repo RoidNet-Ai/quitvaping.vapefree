@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'core/reminders.dart';
 import 'core/store/app_store.dart';
 
 Future<void> main() async {
@@ -26,8 +27,26 @@ Future<void> main() async {
     debugPrint('Review prompt skipped: $e');
   }
 
+  final reminders = LocalReminderService();
+  // Re-arm the next two weeks of reminders on every launch.
+  if (initial.reminderOn) {
+    final code = initial.localeCode == 'system'
+        ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
+        : initial.localeCode;
+    reminders.schedule(
+      enabled: true,
+      minutesOfDay: initial.reminderMinutes,
+      langCode: code,
+      profile: initial.profile,
+      now: DateTime.now(),
+    );
+  }
+
   runApp(ProviderScope(
-    overrides: [initialStateProvider.overrideWithValue(initial)],
+    overrides: [
+      initialStateProvider.overrideWithValue(initial),
+      reminderServiceProvider.overrideWithValue(reminders),
+    ],
     child: const QuitVapingApp(),
   ));
 }

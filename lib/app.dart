@@ -15,12 +15,14 @@ import 'features/onboarding/profile_editor_page.dart';
 import 'features/settings/settings_page.dart';
 import 'features/splash/splash_page.dart';
 import 'features/stats/stats_page.dart';
+import 'features/support/support_page.dart';
 
 final _router = GoRouter(
   initialLocation: '/splash',
   routes: [
     GoRoute(path: '/splash', builder: (_, _) => const SplashPage()),
     GoRoute(path: '/onboarding', builder: (_, _) => const OnboardingPage()),
+    GoRoute(path: '/support', builder: (_, _) => const SupportPage()),
     GoRoute(path: '/craving', builder: (_, _) => const CravingPage()),
     GoRoute(path: '/profile', builder: (_, _) => const ProfileEditorPage()),
     StatefulShellRoute.indexedStack(

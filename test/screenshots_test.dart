@@ -11,6 +11,8 @@ import 'package:quitvaping/features/home/home_page.dart';
 import 'package:quitvaping/features/journal/journal_page.dart';
 import 'package:quitvaping/features/onboarding/profile_editor_page.dart';
 import 'package:quitvaping/features/stats/stats_page.dart';
+import 'package:quitvaping/features/support/support_page.dart';
+import 'package:quitvaping/features/settings/settings_page.dart';
 
 import 'seed.dart';
 
@@ -73,6 +75,10 @@ void main() {
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
+    if (name == 'home_goal') {
+      await tester.drag(find.byType(ListView).first, const Offset(0, -760));
+      await tester.pumpAndSettle();
+    }
     await expectLater(find.byType(MaterialApp),
         matchesGoldenFile('goldens/${name}_${arabic ? 'ar' : 'en'}.png'));
   }
@@ -85,6 +91,9 @@ void main() {
           (t) => shot(t, 'craving', const CravingPage(startActive: true), arabic: arabic));
       testWidgets('health $l', (t) => shot(t, 'health', const HealthPage(), arabic: arabic));
       testWidgets('stats $l', (t) => shot(t, 'stats', const StatsPage(), arabic: arabic));
+      testWidgets('home_goal $l', (t) => shot(t, 'home_goal', const HomePage(), arabic: arabic));
+      testWidgets('support $l', (t) => shot(t, 'support', const SupportPage(), arabic: arabic));
+      testWidgets('settings $l', (t) => shot(t, 'settings', const SettingsPage(), arabic: arabic));
       testWidgets('journal $l', (t) => shot(t, 'journal', const JournalPage(), arabic: arabic));
       testWidgets('onboarding $l',
           (t) => shot(t, 'onboarding', const ProfileEditorPage(), arabic: arabic));

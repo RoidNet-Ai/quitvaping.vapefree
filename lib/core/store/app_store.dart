@@ -18,6 +18,8 @@ class AppState {
     this.localeCode = 'system',
     this.themeCode = 'system',
     this.onboardingDone = false,
+    this.reminderOn = false,
+    this.reminderMinutes = 20 * 60,
   });
 
   final Profile profile;
@@ -27,6 +29,10 @@ class AppState {
   final String localeCode;
   final String themeCode;
   final bool onboardingDone;
+  final bool reminderOn;
+
+  /// Reminder time as minutes after midnight (default 20:00).
+  final int reminderMinutes;
 
   int get resistedCount => cravings.where((c) => c.resisted).length;
 
@@ -38,6 +44,8 @@ class AppState {
     String? localeCode,
     String? themeCode,
     bool? onboardingDone,
+    bool? reminderOn,
+    int? reminderMinutes,
   }) =>
       AppState(
         profile: profile ?? this.profile,
@@ -47,6 +55,8 @@ class AppState {
         localeCode: localeCode ?? this.localeCode,
         themeCode: themeCode ?? this.themeCode,
         onboardingDone: onboardingDone ?? this.onboardingDone,
+        reminderOn: reminderOn ?? this.reminderOn,
+        reminderMinutes: reminderMinutes ?? this.reminderMinutes,
       );
 
   Map<String, dynamic> toJson() => {
@@ -58,6 +68,8 @@ class AppState {
         'locale': localeCode,
         'theme': themeCode,
         'onboardingDone': onboardingDone,
+        'reminderOn': reminderOn,
+        'reminderMinutes': reminderMinutes,
       };
 
   factory AppState.fromJson(Map<String, dynamic> j) => AppState(
@@ -77,6 +89,8 @@ class AppState {
         localeCode: (j['locale'] as String?) ?? 'system',
         themeCode: (j['theme'] as String?) ?? 'system',
         onboardingDone: (j['onboardingDone'] as bool?) ?? false,
+        reminderOn: (j['reminderOn'] as bool?) ?? false,
+        reminderMinutes: (j['reminderMinutes'] as num?)?.toInt() ?? 20 * 60,
       );
 }
 
@@ -128,6 +142,8 @@ class AppController extends Notifier<AppState> {
           .toRadixString(36);
 
   void setLocale(String code) => _set(state.copyWith(localeCode: code));
+  void setReminder({required bool on, int? minutes}) => _set(state.copyWith(
+      reminderOn: on, reminderMinutes: minutes ?? state.reminderMinutes));
   void setTheme(String code) => _set(state.copyWith(themeCode: code));
 
   void completeOnboarding(Profile profile) =>

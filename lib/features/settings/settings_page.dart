@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/reminders.dart';
 import '../../core/store/app_store.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -15,6 +16,47 @@ class SettingsPage extends ConsumerWidget {
 
   Future<void> _open(String url) async {
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
+
+  Future<void> _rearm(WidgetRef ref, BuildContext context) async {
+    final a = ref.read(appProvider);
+    await ref.read(reminderServiceProvider).schedule(
+          enabled: a.reminderOn,
+          minutesOfDay: a.reminderMinutes,
+          langCode: Localizations.localeOf(context).languageCode,
+          profile: a.profile,
+          now: ref.read(clockProvider)(),
+        );
+  }
+
+  Future<void> _toggleReminder(
+      BuildContext context, WidgetRef ref, bool on) async {
+    final ctrl = ref.read(appProvider.notifier);
+    final messenger = ScaffoldMessenger.of(context);
+    final denied = context.tr('remDenied');
+    if (on) {
+      final ok = await ref.read(reminderServiceProvider).requestPermission();
+      if (!ok) {
+        messenger.showSnackBar(SnackBar(content: Text(denied)));
+        return;
+      }
+    }
+    ctrl.setReminder(on: on);
+    if (context.mounted) await _rearm(ref, context);
+  }
+
+  Future<void> _pickTime(BuildContext context, WidgetRef ref) async {
+    final a = ref.read(appProvider);
+    final picked = await showTimePicker(
+      context: context,
+      initialTime:
+          TimeOfDay(hour: a.reminderMinutes ~/ 60, minute: a.reminderMinutes % 60),
+    );
+    if (picked == null) return;
+    ref
+        .read(appProvider.notifier)
+        .setReminder(on: true, minutes: picked.hour * 60 + picked.minute);
+    if (context.mounted) await _rearm(ref, context);
   }
 
   @override
@@ -45,6 +87,26 @@ class SettingsPage extends ConsumerWidget {
               onTap: () => context.push('/profile'),
             ),
             header(context.tr('sectionGeneral')),
+            SwitchListTile(
+              secondary: const Icon(Icons.notifications_active_outlined),
+              title: Text(context.tr('remTitle')),
+              subtitle: Text(context.tr('remSub')),
+              value: app.reminderOn,
+              onChanged: (on) => _toggleReminder(context, ref, on),
+            ),
+            if (app.reminderOn)
+              ListTile(
+                leading: const SizedBox(width: 24),
+                title: Text(context.tr('remTime')),
+                trailing: Text(
+                    TimeOfDay(
+                            hour: app.reminderMinutes ~/ 60,
+                            minute: app.reminderMinutes % 60)
+                        .format(context),
+                    style: theme.textTheme.titleMedium
+                        ?.copyWith(fontWeight: FontWeight.w700)),
+                onTap: () => _pickTime(context, ref),
+              ),
             ListTile(
               leading: const Icon(Icons.language_rounded),
               title: Text(context.tr('language')),
@@ -129,6 +191,13 @@ class SettingsPage extends ConsumerWidget {
               onTap: () => _confirmErase(context, ctrl),
             ),
             header(context.tr('sectionSupport')),
+            ListTile(
+              leading: const Icon(Icons.support_agent_rounded),
+              title: Text(context.tr('supportTile')),
+              subtitle: Text(context.tr('supportTileSub')),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push('/support'),
+            ),
             ListTile(
               leading: const Icon(Icons.star_outline_rounded),
               title: Text(context.tr('rateApp')),

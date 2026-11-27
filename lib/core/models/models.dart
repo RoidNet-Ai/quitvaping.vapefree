@@ -59,6 +59,10 @@ class Profile {
     this.nicotineMgPerUnit = 40,
     this.reasons = const [],
     this.bestStreakMs = 0,
+    this.goalName = '',
+    this.goalAmount = 0,
+    this.buddyName = '',
+    this.buddyPhone = '',
   });
 
   /// Epoch milliseconds of the last vape. Null until onboarding finishes.
@@ -71,6 +75,12 @@ class Profile {
   final int nicotineMgPerUnit;
   final List<String> reasons;
   final int bestStreakMs;
+
+  /// Optional savings goal (what the money is for) and a support buddy.
+  final String goalName;
+  final double goalAmount;
+  final String buddyName;
+  final String buddyPhone;
 
   DateTime? get quitAt =>
       quitAtMs == null ? null : DateTime.fromMillisecondsSinceEpoch(quitAtMs!);
@@ -85,6 +95,10 @@ class Profile {
     int? nicotineMgPerUnit,
     List<String>? reasons,
     int? bestStreakMs,
+    String? goalName,
+    double? goalAmount,
+    String? buddyName,
+    String? buddyPhone,
   }) =>
       Profile(
         quitAtMs: quitAtMs ?? this.quitAtMs,
@@ -96,6 +110,10 @@ class Profile {
         nicotineMgPerUnit: nicotineMgPerUnit ?? this.nicotineMgPerUnit,
         reasons: reasons ?? this.reasons,
         bestStreakMs: bestStreakMs ?? this.bestStreakMs,
+        goalName: goalName ?? this.goalName,
+        goalAmount: goalAmount ?? this.goalAmount,
+        buddyName: buddyName ?? this.buddyName,
+        buddyPhone: buddyPhone ?? this.buddyPhone,
       );
 
   Map<String, dynamic> toJson() => {
@@ -108,6 +126,10 @@ class Profile {
         'nicotine': nicotineMgPerUnit,
         'reasons': reasons,
         'best': bestStreakMs,
+        'goalName': goalName,
+        'goalAmount': goalAmount,
+        'buddyName': buddyName,
+        'buddyPhone': buddyPhone,
       };
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
@@ -120,6 +142,10 @@ class Profile {
         nicotineMgPerUnit: (j['nicotine'] as num?)?.toInt() ?? 40,
         reasons: ((j['reasons'] as List?) ?? const []).cast<String>(),
         bestStreakMs: (j['best'] as num?)?.toInt() ?? 0,
+        goalName: (j['goalName'] as String?) ?? '',
+        goalAmount: (j['goalAmount'] as num?)?.toDouble() ?? 0,
+        buddyName: (j['buddyName'] as String?) ?? '',
+        buddyPhone: (j['buddyPhone'] as String?) ?? '',
       );
 }
 
