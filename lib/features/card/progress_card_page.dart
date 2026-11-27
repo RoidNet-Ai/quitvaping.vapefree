@@ -25,6 +25,11 @@ class _ProgressCardPageState extends ConsumerState<ProgressCardPage> {
   bool _busy = false;
 
   Future<void> _share(String text) async {
+    // iPad needs a source rect for the share sheet.
+    final box = context.findRenderObject() as RenderBox?;
+    final origin = box == null
+        ? null
+        : box.localToGlobal(Offset.zero) & box.size;
     setState(() => _busy = true);
     try {
       final boundary =
@@ -39,6 +44,7 @@ class _ProgressCardPageState extends ConsumerState<ProgressCardPage> {
         ShareParams(
           files: [XFile(file.path, mimeType: 'image/png')],
           text: text,
+          sharePositionOrigin: origin,
         ),
       );
     } catch (e) {

@@ -19,7 +19,7 @@ Future<void> _askTracking() async {
   var status = await AppTrackingTransparency.trackingAuthorizationStatus;
   if (status == TrackingStatus.notDetermined) {
     // The system prompt only shows once the app is active.
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await Future<void>.delayed(const Duration(milliseconds: 1200));
     status = await AppTrackingTransparency.requestTrackingAuthorization();
   }
   _nonPersonalized = status != TrackingStatus.authorized;
