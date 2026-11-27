@@ -8,8 +8,13 @@ PKG="${ANDROID_PACKAGE:-com.roidnet.quitvaping.vapefree}"
 KEY="$(mktemp)"
 trap 'rm -f "$KEY"' EXIT
 printf '%s' "$FIREBASE_SA_JSON" > "$KEY"
-gcloud auth activate-service-account --key-file="$KEY" >/dev/null 2>&1
-TOKEN=$(gcloud auth print-access-token)
+if ! jq -e . "$KEY" >/dev/null 2>&1; then
+  # The secret may be stored base64 encoded.
+  printf '%s' "$FIREBASE_SA_JSON" | base64 -d > "$KEY" 2>/dev/null || true
+  jq -e .type "$KEY" >/dev/null 2>&1 || { echo "FIREBASE_SA_JSON is not valid JSON or base64 JSON"; exit 1; }
+fi
+gcloud auth activate-service-account --key-file="$KEY" >/dev/null || { echo "gcloud auth failed"; exit 1; }
+TOKEN=$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/firebase 2>/dev/null || gcloud auth print-access-token)
 echo "::add-mask::$TOKEN"
 API=https://firebase.googleapis.com/v1beta1
 APP=$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API/projects/$PROJECT/androidApps" \
