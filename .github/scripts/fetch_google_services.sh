@@ -14,13 +14,17 @@ if ! jq -e . "$KEY" >/dev/null 2>&1; then
   jq -e .type "$KEY" >/dev/null 2>&1 || { echo "FIREBASE_SA_JSON is not valid JSON or base64 JSON"; exit 1; }
 fi
 gcloud auth activate-service-account --key-file="$KEY" >/dev/null || { echo "gcloud auth failed"; exit 1; }
-TOKEN=$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/firebase 2>/dev/null || gcloud auth print-access-token)
+TOKEN=$(gcloud auth print-access-token --scopes=https://www.googleapis.com/auth/cloud-platform,https://www.googleapis.com/auth/firebase 2>/tmp/gc.err || gcloud auth print-access-token 2>>/tmp/gc.err || true)
+[ -n "$TOKEN" ] || { echo "no access token:"; sed 's/[A-Za-z0-9_-]\{40,\}/<redacted>/g' /tmp/gc.err | head -5; exit 1; }
 echo "::add-mask::$TOKEN"
 API=https://firebase.googleapis.com/v1beta1
-APP=$(curl -fsS -H "Authorization: Bearer $TOKEN" "$API/projects/$PROJECT/androidApps" \
-  | jq -r --arg p "$PKG" '[.apps[]? | select(.packageName==$p) | .appId][0] // empty')
+code=$(curl -s -o /tmp/apps.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$API/projects/$PROJECT/androidApps")
+[ "$code" = 200 ] || { echo "androidApps HTTP $code"; head -c 300 /tmp/apps.json; exit 1; }
+APP=$(jq -r --arg p "$PKG" '[.apps[]? | select(.packageName==$p) | .appId][0] // empty' /tmp/apps.json)
 [ -n "$APP" ] || { echo "Android app $PKG is not registered in Firebase project $PROJECT"; exit 1; }
-curl -fsS -H "Authorization: Bearer $TOKEN" "$API/projects/$PROJECT/androidApps/$APP/config" \
-  | jq -r '.configFileContents' | base64 -d > android/app/google-services.json
+code=$(curl -s -o /tmp/cfg.json -w '%{http_code}' -H "Authorization: Bearer $TOKEN" "$API/projects/$PROJECT/androidApps/$APP/config")
+[ "$code" = 200 ] || { echo "config HTTP $code"; exit 1; }
+jq -r '.configFileContents' /tmp/cfg.json | base64 -d > android/app/google-services.json
+rm -f /tmp/cfg.json
 jq -e --arg p "$PKG" '.client[0].client_info.android_client_info.package_name == $p' android/app/google-services.json >/dev/null
 echo "google-services.json written for $PKG (project $PROJECT)"
