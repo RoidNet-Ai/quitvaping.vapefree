@@ -48,16 +48,20 @@ class JournalPage extends ConsumerWidget {
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => Padding(
           padding: EdgeInsets.fromLTRB(
-              20, 0, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+            20,
+            0,
+            20,
+            MediaQuery.of(context).viewInsets.bottom + 20,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(context.tr('moodQ'),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                context.tr('moodQ'),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
               const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -77,8 +81,10 @@ class JournalPage extends ConsumerWidget {
                         child: Column(
                           children: [
                             Icon(_moodIcons[i - 1], size: 34),
-                            Text(context.tr('mood$i'),
-                                style: Theme.of(context).textTheme.labelSmall),
+                            Text(
+                              context.tr('mood$i'),
+                              style: Theme.of(context).textTheme.labelSmall,
+                            ),
                           ],
                         ),
                       ),
@@ -119,12 +125,15 @@ class JournalPage extends ConsumerWidget {
           id: c.id,
           at: c.at,
           icon: c.resisted ? Icons.shield_rounded : Icons.cloud_rounded,
-          color: c.resisted ? AppColors.money(context) : AppColors.warm(context),
+          color: c.resisted
+              ? AppColors.money(context)
+              : AppColors.warm(context),
           title: context.tr('entryCraving', {'trigger': context.tr(c.trigger)}),
           subtitle: [
             context.tr(c.resisted ? 'entryResisted' : 'entrySlipped'),
-            context.tr('intensityLabel',
-                {'n': formatCount(context, c.intensity)}),
+            context.tr('intensityLabel', {
+              'n': formatCount(context, c.intensity),
+            }),
             if (c.note.isNotEmpty) c.note,
           ].join(' · '),
           onDelete: () => ctrl.deleteCraving(c.id),
@@ -146,7 +155,7 @@ class JournalPage extends ConsumerWidget {
           icon: Icons.replay_rounded,
           color: AppColors.danger(context),
           title: context.tr('entrySlip', {
-            'time': shortDuration(context, Duration(milliseconds: s.streakMs))
+            'time': shortDuration(context, Duration(milliseconds: s.streakMs)),
           }),
           subtitle: '',
           onDelete: () => ctrl.deleteSlip(s.id),
@@ -168,17 +177,26 @@ class JournalPage extends ConsumerWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.edit_note_rounded,
-                          size: 64, color: theme.colorScheme.outline),
+                      Icon(
+                        Icons.edit_note_rounded,
+                        size: 64,
+                        color: theme.colorScheme.outline,
+                      ),
                       const SizedBox(height: 12),
-                      Text(context.tr('journalEmpty'),
-                          style: theme.textTheme.titleMedium
-                              ?.copyWith(fontWeight: FontWeight.w800)),
+                      Text(
+                        context.tr('journalEmpty'),
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text(context.tr('journalEmptyBody'),
-                          textAlign: TextAlign.center,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant)),
+                      Text(
+                        context.tr('journalEmptyBody'),
+                        textAlign: TextAlign.center,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -199,8 +217,10 @@ class JournalPage extends ConsumerWidget {
                       ),
                       alignment: AlignmentDirectional.centerStart,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Icon(Icons.delete_outline_rounded,
-                          color: theme.colorScheme.onErrorContainer),
+                      child: Icon(
+                        Icons.delete_outline_rounded,
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
                     ),
                     child: Card(
                       child: ListTile(
@@ -208,8 +228,10 @@ class JournalPage extends ConsumerWidget {
                           backgroundColor: r.color.withValues(alpha: 0.15),
                           child: Icon(r.icon, color: r.color),
                         ),
-                        title: Text(r.title,
-                            style: const TextStyle(fontWeight: FontWeight.w700)),
+                        title: Text(
+                          r.title,
+                          style: const TextStyle(fontWeight: FontWeight.w700),
+                        ),
                         subtitle: Text(
                           [
                             formatDate(context, r.at, withTime: true),

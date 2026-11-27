@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/engine.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/purchases/pro.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
@@ -85,7 +86,9 @@ class _CravingPageState extends ConsumerState<CravingPage>
   }
 
   void _save(bool resisted) {
-    ref.read(appProvider.notifier).addCraving(
+    ref
+        .read(appProvider.notifier)
+        .addCraving(
           trigger: _trigger,
           intensity: _intensity.round(),
           resisted: resisted,
@@ -117,13 +120,19 @@ class _CravingPageState extends ConsumerState<CravingPage>
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text(context.tr('sosIntro'),
-            style: theme.textTheme.bodyLarge
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        Text(
+          context.tr('sosIntro'),
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
         const SizedBox(height: 24),
-        Text(context.tr('sosTriggerQ'),
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          context.tr('sosTriggerQ'),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 12),
         Wrap(
           spacing: 8,
@@ -138,9 +147,12 @@ class _CravingPageState extends ConsumerState<CravingPage>
           ],
         ),
         const SizedBox(height: 24),
-        Text(context.tr('sosIntensityQ'),
-            style: theme.textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          context.tr('sosIntensityQ'),
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         Row(
           children: [
             Expanded(
@@ -154,10 +166,13 @@ class _CravingPageState extends ConsumerState<CravingPage>
             ),
             SizedBox(
               width: 36,
-              child: Text(formatCount(context, _intensity.round()),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+              child: Text(
+                formatCount(context, _intensity.round()),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
           ],
         ),
@@ -172,11 +187,11 @@ class _CravingPageState extends ConsumerState<CravingPage>
   }
 
   String _phaseKey(double t) => switch ((t * 4).floor().clamp(0, 3)) {
-        0 => 'phaseInhale',
-        1 => 'phaseHold',
-        2 => 'phaseExhale',
-        _ => 'phaseHold2',
-      };
+    0 => 'phaseInhale',
+    1 => 'phaseHold',
+    2 => 'phaseExhale',
+    _ => 'phaseHold2',
+  };
 
   /// Circle scale 0..1 for the box breathing position [t] in 0..1.
   double _scale(double t) {
@@ -203,9 +218,12 @@ class _CravingPageState extends ConsumerState<CravingPage>
       padding: const EdgeInsets.all(20),
       children: [
         Center(
-          child: Text(context.tr('sosBreathe'),
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(color: scheme.onSurfaceVariant)),
+          child: Text(
+            context.tr('sosBreathe'),
+            style: theme.textTheme.titleMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+            ),
+          ),
         ),
         const SizedBox(height: 16),
         SizedBox(
@@ -221,16 +239,20 @@ class _CravingPageState extends ConsumerState<CravingPage>
                   height: size,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    gradient: RadialGradient(colors: [
-                      scheme.primary.withValues(alpha: 0.9),
-                      scheme.primary.withValues(alpha: 0.35),
-                    ]),
+                    gradient: RadialGradient(
+                      colors: [
+                        scheme.primary.withValues(alpha: 0.9),
+                        scheme.primary.withValues(alpha: 0.35),
+                      ],
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     context.tr(_phaseKey(t)),
                     style: theme.textTheme.titleMedium?.copyWith(
-                        color: scheme.onPrimary, fontWeight: FontWeight.w800),
+                      color: scheme.onPrimary,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                 ),
               );
@@ -241,16 +263,21 @@ class _CravingPageState extends ConsumerState<CravingPage>
         Center(
           child: Column(
             children: [
-              Text(context.tr('sosRemaining'),
-                  style: theme.textTheme.bodySmall
-                      ?.copyWith(color: scheme.onSurfaceVariant)),
+              Text(
+                context.tr('sosRemaining'),
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
               Directionality(
                 textDirection: TextDirection.ltr,
-                child: Text('${two(min)}:${two(sec)}',
-                    style: theme.textTheme.displaySmall?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      fontFeatures: const [FontFeature.tabularFigures()],
-                    )),
+                child: Text(
+                  '${two(min)}:${two(sec)}',
+                  style: theme.textTheme.displaySmall?.copyWith(
+                    fontWeight: FontWeight.w800,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
               ),
             ],
           ),
@@ -274,12 +301,14 @@ class _CravingPageState extends ConsumerState<CravingPage>
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.tr('sosDistract'),
-                          style: theme.textTheme.labelLarge?.copyWith(
-                              color: scheme.onSurfaceVariant)),
+                      Text(
+                        context.tr('sosDistract'),
+                        style: theme.textTheme.labelLarge?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text(context.tr(tip),
-                          style: theme.textTheme.bodyLarge),
+                      Text(context.tr(tip), style: theme.textTheme.bodyLarge),
                     ],
                   ),
                 ),
@@ -299,14 +328,18 @@ class _CravingPageState extends ConsumerState<CravingPage>
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(Icons.check_circle_outline_rounded,
-                            size: 20, color: scheme.primary),
+                        Icon(
+                          Icons.check_circle_outline_rounded,
+                          size: 20,
+                          color: scheme.primary,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
-                            context.tr(tipKeys[
-                                ((_total - _remaining) ~/ 30 + i * 4) %
-                                    tipKeys.length]),
+                            context.tr(
+                              tipKeys[((_total - _remaining) ~/ 30 + i * 4) %
+                                  tipKeys.length],
+                            ),
                             style: theme.textTheme.bodyMedium,
                           ),
                         ),
@@ -324,13 +357,17 @@ class _CravingPageState extends ConsumerState<CravingPage>
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  Icon(Icons.favorite_rounded, color: AppColors.danger(context)),
+                  Icon(
+                    Icons.favorite_rounded,
+                    color: AppColors.danger(context),
+                  ),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       reasons[((_total - _remaining) ~/ 20) % reasons.length],
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
@@ -347,16 +384,23 @@ class _CravingPageState extends ConsumerState<CravingPage>
               children: [
                 Row(
                   children: [
-                    Icon(Icons.savings_rounded, color: AppColors.money(context)),
+                    Icon(
+                      Icons.savings_rounded,
+                      color: AppColors.money(context),
+                    ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         context.tr('sosSaved', {
                           'money': formatMoney(
-                              context, saved.moneySaved, app.profile.currency)
+                            context,
+                            saved.moneySaved,
+                            app.profile.currency,
+                          ),
                         }),
-                        style: theme.textTheme.bodyLarge
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -369,10 +413,11 @@ class _CravingPageState extends ConsumerState<CravingPage>
                     Expanded(
                       child: Text(
                         context.tr('sosBeaten', {
-                          'n': formatCount(context, app.resistedCount)
+                          'n': formatCount(context, app.resistedCount),
                         }),
-                        style: theme.textTheme.bodyLarge
-                            ?.copyWith(fontWeight: FontWeight.w700),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ),
                   ],
@@ -384,10 +429,13 @@ class _CravingPageState extends ConsumerState<CravingPage>
         const SizedBox(height: 12),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Text(context.tr('sosWhy'),
-              style: theme.textTheme.bodyMedium?.copyWith(
-                  color: scheme.onSurfaceVariant,
-                  fontStyle: FontStyle.italic)),
+          child: Text(
+            context.tr('sosWhy'),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: scheme.onSurfaceVariant,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
         ),
         const SizedBox(height: 12),
         TextButton.icon(
@@ -413,16 +461,30 @@ class _CravingPageState extends ConsumerState<CravingPage>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.emoji_events_rounded,
-                  size: 72, color: AppColors.warm(context)),
+              Icon(
+                Icons.emoji_events_rounded,
+                size: 72,
+                color: AppColors.warm(context),
+              ),
               const SizedBox(height: 16),
-              Text(context.tr('sosResistedMsg'),
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                context.tr('sosResistedMsg'),
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: () => context.pop(),
+                onPressed: () {
+                  final app = ref.read(appProvider);
+                  final show =
+                      ref.read(lockedProvider) &&
+                      app.resistedCount >= 1 &&
+                      !app.paywallShown.containsKey('craving');
+                  context.pop();
+                  if (show) context.push('/paywall?t=craving');
+                },
                 child: Text(context.tr('close')),
               ),
             ],
@@ -433,13 +495,19 @@ class _CravingPageState extends ConsumerState<CravingPage>
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
-        Text(context.tr('sosCountdownDone'),
-            style: theme.textTheme.bodyLarge
-                ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+        Text(
+          context.tr('sosCountdownDone'),
+          style: theme.textTheme.bodyLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+        ),
         const SizedBox(height: 8),
-        Text(context.tr('sosDoneTitle'),
-            style: theme.textTheme.headlineSmall
-                ?.copyWith(fontWeight: FontWeight.w800)),
+        Text(
+          context.tr('sosDoneTitle'),
+          style: theme.textTheme.headlineSmall?.copyWith(
+            fontWeight: FontWeight.w800,
+          ),
+        ),
         const SizedBox(height: 20),
         TextField(
           controller: _note,

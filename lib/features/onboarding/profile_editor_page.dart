@@ -30,11 +30,14 @@ class _ProfileEditorPageState extends ConsumerState<ProfileEditorPage> {
     final theme = Theme.of(context);
     void change(Profile p) => setState(() => _draft = p);
     Widget title(String key) => Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 12),
-          child: Text(context.tr(key),
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-        );
+      padding: const EdgeInsets.only(top: 24, bottom: 12),
+      child: Text(
+        context.tr(key),
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('profileTitle'))),
       body: SafeArea(

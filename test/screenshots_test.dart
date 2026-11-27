@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:quitvaping/core/l10n/strings.dart';
 import 'package:quitvaping/core/theme/app_theme.dart';
 import 'package:quitvaping/features/craving/craving_page.dart';
 import 'package:quitvaping/features/health/health_page.dart';
@@ -13,6 +14,15 @@ import 'package:quitvaping/features/onboarding/profile_editor_page.dart';
 import 'package:quitvaping/features/stats/stats_page.dart';
 import 'package:quitvaping/features/support/support_page.dart';
 import 'package:quitvaping/features/settings/settings_page.dart';
+
+import 'package:quitvaping/core/purchases/pro.dart';
+import 'package:quitvaping/features/paywall/paywall_page.dart';
+
+import 'paywall_test.dart' show FakePurchaseService;
+
+import 'package:quitvaping/features/card/progress_card_page.dart';
+import 'package:quitvaping/features/learn/learn_page.dart';
+import 'package:quitvaping/features/taper/taper_page.dart';
 
 import 'seed.dart';
 
@@ -28,6 +38,18 @@ void main() {
   }
 
   setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // Version line on the Settings page reads package info.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('dev.fluttercommunity.plus/package_info'),
+          (call) async => <String, dynamic>{
+            'appName': 'Quit Vaping',
+            'packageName': 'com.roidnet.quitvaping.vapefree',
+            'version': '1.0.0',
+            'buildNumber': '1',
+          },
+        );
     // Real fonts so goldens show actual typography (incl. Arabic).
     for (final f in [
       'Almarai-Regular.ttf',
@@ -40,11 +62,17 @@ void main() {
         ..addFont(Future.value(ByteData.view(data.buffer)));
       await loader.load();
     }
+    final noto = FontLoader('NotoSans');
+    for (final f in ['NotoSans-Regular.ttf', 'NotoSans-Bold.ttf']) {
+      final data = File('assets/fonts/noto/$f').readAsBytesSync();
+      noto.addFont(Future.value(ByteData.view(data.buffer)));
+    }
+    await noto.load();
     final flutterRoot = Platform.environment['FLUTTER_ROOT'];
     if (flutterRoot != null) {
       final icons = File(
-              '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf')
-          .readAsBytesSync();
+        '$flutterRoot/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf',
+      ).readAsBytesSync();
       final loader = FontLoader('MaterialIcons')
         ..addFont(Future.value(ByteData.view(icons.buffer)));
       await loader.load();
@@ -55,7 +83,9 @@ void main() {
     WidgetTester tester,
     String name,
     Widget page, {
-    required bool arabic,
+    required String lang,
+    bool dark = false,
+    bool billing = false,
   }) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
@@ -63,13 +93,21 @@ void main() {
 
     await tester.pumpWidget(
       ProviderScope(
-        overrides: seedOverrides(arabic: arabic),
+        overrides: [
+          ...seedOverrides(lang: lang),
+          if (billing)
+            purchaseServiceProvider.overrideWithValue(FakePurchaseService()),
+        ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          locale: Locale(arabic ? 'ar' : 'en'),
-          supportedLocales: const [Locale('en'), Locale('ar')],
+          locale: Locale(lang),
+          supportedLocales: [for (final c in Strings.supported) Locale(c)],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          theme: appTheme(Brightness.light, AppColors.seed, arabic: arabic),
+          theme: appTheme(
+            dark ? Brightness.dark : Brightness.light,
+            AppColors.seed,
+            arabic: lang == 'ar',
+          ),
           home: page,
         ),
       ),
@@ -79,24 +117,82 @@ void main() {
       await tester.drag(find.byType(ListView).first, const Offset(0, -760));
       await tester.pumpAndSettle();
     }
-    await expectLater(find.byType(MaterialApp),
-        matchesGoldenFile('goldens/${name}_${arabic ? 'ar' : 'en'}.png'));
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/${name}_$lang.png'),
+    );
   }
 
   group('screenshots', () {
-    for (final arabic in [false, true]) {
-      final l = arabic ? 'AR' : 'EN';
-      testWidgets('home $l', (t) => shot(t, 'home', const HomePage(), arabic: arabic));
-      testWidgets('craving $l',
-          (t) => shot(t, 'craving', const CravingPage(startActive: true), arabic: arabic));
-      testWidgets('health $l', (t) => shot(t, 'health', const HealthPage(), arabic: arabic));
-      testWidgets('stats $l', (t) => shot(t, 'stats', const StatsPage(), arabic: arabic));
-      testWidgets('home_goal $l', (t) => shot(t, 'home_goal', const HomePage(), arabic: arabic));
-      testWidgets('support $l', (t) => shot(t, 'support', const SupportPage(), arabic: arabic));
-      testWidgets('settings $l', (t) => shot(t, 'settings', const SettingsPage(), arabic: arabic));
-      testWidgets('journal $l', (t) => shot(t, 'journal', const JournalPage(), arabic: arabic));
-      testWidgets('onboarding $l',
-          (t) => shot(t, 'onboarding', const ProfileEditorPage(), arabic: arabic));
+    for (final lang in Strings.supported) {
+      final l = lang.toUpperCase();
+      testWidgets(
+        'home $l',
+        (t) => shot(t, 'home', const HomePage(), lang: lang),
+      );
+      testWidgets(
+        'craving $l',
+        (t) => shot(
+          t,
+          'craving',
+          const CravingPage(startActive: true),
+          lang: lang,
+        ),
+      );
+      testWidgets(
+        'health $l',
+        (t) => shot(t, 'health', const HealthPage(), lang: lang),
+      );
+      testWidgets(
+        'stats $l',
+        (t) => shot(t, 'stats', const StatsPage(), lang: lang),
+      );
+      testWidgets(
+        'home_goal $l',
+        (t) => shot(t, 'home_goal', const HomePage(), lang: lang),
+      );
+      testWidgets(
+        'home_dark $l',
+        (t) => shot(t, 'home_dark', const HomePage(), lang: lang, dark: true),
+      );
+      testWidgets(
+        'support $l',
+        (t) => shot(t, 'support', const SupportPage(), lang: lang),
+      );
+      testWidgets(
+        'settings $l',
+        (t) => shot(t, 'settings', const SettingsPage(), lang: lang),
+      );
+      testWidgets(
+        'journal $l',
+        (t) => shot(t, 'journal', const JournalPage(), lang: lang),
+      );
+      testWidgets(
+        'paywall $l',
+        (t) => shot(
+          t,
+          'paywall',
+          const PaywallPage(trigger: 'ob'),
+          lang: lang,
+          billing: true,
+        ),
+      );
+      testWidgets(
+        'card $l',
+        (t) => shot(t, 'card', const ProgressCardPage(), lang: lang),
+      );
+      testWidgets(
+        'learn $l',
+        (t) => shot(t, 'learn', const LearnPage(), lang: lang),
+      );
+      testWidgets(
+        'taper $l',
+        (t) => shot(t, 'taper', const TaperPage(), lang: lang),
+      );
+      testWidgets(
+        'onboarding $l',
+        (t) => shot(t, 'onboarding', const ProfileEditorPage(), lang: lang),
+      );
     }
   });
 }

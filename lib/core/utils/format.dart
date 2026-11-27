@@ -10,8 +10,9 @@ String formatMoney(BuildContext context, double value, String currencyCode) {
   final c = Currency.byCode(currencyCode);
   final digits = value >= 100 ? 0 : 2;
   final n = NumberFormat.decimalPatternDigits(
-          locale: lang, decimalDigits: digits)
-      .format(value);
+    locale: lang,
+    decimalDigits: digits,
+  ).format(value);
   return c.prefix ? '${c.symbol}$n' : '$n ${c.symbol}';
 }
 
@@ -24,8 +25,7 @@ String two(int n) => n.toString().padLeft(2, '0');
 
 /// Compact duration such as `3d 4h` or `12m`.
 String shortDuration(BuildContext context, Duration d) {
-  String t(String k, int n) =>
-      context.tr(k, {'n': formatCount(context, n)});
+  String t(String k, int n) => context.tr(k, {'n': formatCount(context, n)});
   if (d.inDays >= 1) {
     final h = d.inHours % 24;
     return h == 0
@@ -43,8 +43,7 @@ String shortDuration(BuildContext context, Duration d) {
 
 /// Date such as `27 Nov` or `27 نوفمبر`, with the time when [withTime].
 String formatDate(BuildContext context, DateTime d, {bool withTime = false}) {
-  final base =
-      '${formatCount(context, d.day)} ${context.tr('m${d.month}')}';
+  final base = '${formatCount(context, d.day)} ${context.tr('m${d.month}')}';
   if (!withTime) return base;
   return '$base, ${two(d.hour)}:${two(d.minute)}';
 }

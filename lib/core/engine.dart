@@ -19,7 +19,8 @@ class Progress {
   double get unitsAvoided => profile.unitsPerWeek * _days / 7;
   double get moneySaved => unitsAvoided * profile.costPerUnit;
   int get puffsAvoided => (unitsAvoided * profile.puffsPerUnit).floor();
-  int get nicotineAvoidedMg => (unitsAvoided * profile.nicotineMgPerUnit).floor();
+  int get nicotineAvoidedMg =>
+      (unitsAvoided * profile.nicotineMgPerUnit).floor();
 
   Duration get bestStreak {
     final best = Duration(milliseconds: profile.bestStreakMs);
@@ -89,8 +90,18 @@ const triggerKeys = <String>[
 ];
 
 const tipKeys = <String>[
-  'tip1', 'tip2', 'tip3', 'tip4', 'tip5', 'tip6',
-  'tip7', 'tip8', 'tip9', 'tip10', 'tip11', 'tip12',
+  'tip1',
+  'tip2',
+  'tip3',
+  'tip4',
+  'tip5',
+  'tip6',
+  'tip7',
+  'tip8',
+  'tip9',
+  'tip10',
+  'tip11',
+  'tip12',
 ];
 
 /// Suggested quit reasons (string-table keys).

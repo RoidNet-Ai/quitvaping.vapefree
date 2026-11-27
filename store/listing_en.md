@@ -2,7 +2,7 @@
 
 **Title** (30/30): Quit Vaping: Vape Free Tracker
 
-**Short** (77/80): Quit vaping app: vape free timer, savings & craving SOS to stop vaping. Free!
+**Short** (70/80): Quit vaping app: vape free timer, savings & craving SOS to stop vaping
 
 **Categories:** 1) Health & Fitness  2) Lifestyle  3) Medical
 
@@ -18,7 +18,7 @@
 🛠️ Clearer text and colors, easier to read
 ⭐ Enjoying the app? Your rating helps us grow!
 
-**Full description** (3962/4000):
+**Full description** (3993/4000):
 
 🚫 Quit Vaping: Vape Free Tracker - Quit Vaping Day by Day
 

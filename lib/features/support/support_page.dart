@@ -7,6 +7,8 @@ import '../../core/store/app_store.dart';
 
 const _nhsUrl =
     'https://www.nhs.uk/live-well/quit-smoking/nhs-stop-smoking-services-help-you-quit/';
+const _esUrl =
+    'https://www.sanidad.gob.es/areas/promocionPrevencion/tabaco/ciudadania/dejarDeFumar/home.htm';
 const _whoUrl =
     'https://www.who.int/campaigns/world-no-tobacco-day/2021/quitting-toolkit/toll-free-quitlines';
 
@@ -43,8 +45,9 @@ class _SupportPageState extends ConsumerState<SupportPage> {
   void _save() {
     final ctrl = ref.read(appProvider.notifier);
     final p = ref.read(appProvider).profile;
-    ctrl.updateProfile(p.copyWith(
-        buddyName: _name.text.trim(), buddyPhone: _phone.text.trim()));
+    ctrl.updateProfile(
+      p.copyWith(buddyName: _name.text.trim(), buddyPhone: _phone.text.trim()),
+    );
     FocusScope.of(context).unfocus();
     setState(() {});
   }
@@ -61,13 +64,19 @@ class _SupportPageState extends ConsumerState<SupportPage> {
         children: [
           Text(context.tr('supportIntro'), style: theme.textTheme.bodyLarge),
           const SizedBox(height: 20),
-          Text(context.tr('supportBuddy'),
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            context.tr('supportBuddy'),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 4),
-          Text(context.tr('supportBuddyHint'),
-              style: theme.textTheme.bodyMedium
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Text(
+            context.tr('supportBuddyHint'),
+            style: theme.textTheme.bodyMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
           const SizedBox(height: 12),
           TextField(
             controller: _name,
@@ -82,48 +91,54 @@ class _SupportPageState extends ConsumerState<SupportPage> {
           ),
           const SizedBox(height: 12),
           OutlinedButton(
-              onPressed: _save, child: Text(context.tr('buddySave'))),
+            onPressed: _save,
+            child: Text(context.tr('buddySave')),
+          ),
           if (hasBuddy) ...[
             const SizedBox(height: 8),
             FilledButton.icon(
               onPressed: () => _open('tel:${profile.buddyPhone}'),
               icon: const Icon(Icons.call_rounded),
-              label: Text(context.tr('buddyCall', {
-                'name': profile.buddyName.isEmpty
-                    ? profile.buddyPhone
-                    : profile.buddyName
-              })),
+              label: Text(
+                context.tr('buddyCall', {
+                  'name': profile.buddyName.isEmpty
+                      ? profile.buddyPhone
+                      : profile.buddyName,
+                }),
+              ),
             ),
           ],
           const SizedBox(height: 28),
-          Text(context.tr('supportLines'),
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
+          Text(
+            context.tr('supportLines'),
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
           const SizedBox(height: 8),
           Card(
-            child: Column(children: [
-              _LineTile(
-                  text: context.tr('lineUs'),
-                  icon: Icons.call_rounded,
-                  onTap: () => _open('tel:18007848669')),
-              _LineTile(
-                  text: context.tr('lineCa'),
-                  icon: Icons.call_rounded,
-                  onTap: () => _open('tel:18663663667')),
-              _LineTile(
-                  text: context.tr('lineUk'),
-                  icon: Icons.open_in_new_rounded,
-                  onTap: () => _open(_nhsUrl)),
-              _LineTile(
-                  text: context.tr('lineWho'),
-                  icon: Icons.public_rounded,
-                  onTap: () => _open(_whoUrl)),
-            ]),
+            child: Column(
+              children: [
+                for (final line in _linesFor(
+                  Localizations.localeOf(context).languageCode,
+                ))
+                  _LineTile(
+                    text: context.tr(line.key),
+                    icon: line.url == null
+                        ? Icons.call_rounded
+                        : Icons.open_in_new_rounded,
+                    onTap: () => _open(line.url ?? 'tel:${line.tel}'),
+                  ),
+              ],
+            ),
           ),
           const SizedBox(height: 16),
-          Text(context.tr('supportDisclaimer'),
-              style: theme.textTheme.bodySmall
-                  ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+          Text(
+            context.tr('supportDisclaimer'),
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
       ),
     );
@@ -131,15 +146,45 @@ class _SupportPageState extends ConsumerState<SupportPage> {
 }
 
 class _LineTile extends StatelessWidget {
-  const _LineTile({required this.text, required this.icon, required this.onTap});
+  const _LineTile({
+    required this.text,
+    required this.icon,
+    required this.onTap,
+  });
   final String text;
   final IconData icon;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) => ListTile(
-        leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
-        title: Text(text),
-        onTap: onTap,
-      );
+    leading: Icon(icon, color: Theme.of(context).colorScheme.primary),
+    title: Text(text),
+    onTap: onTap,
+  );
+}
+
+class _Line {
+  const _Line(this.key, {this.tel, this.url});
+  final String key;
+  final String? tel;
+  final String? url;
+}
+
+const _generalLines = [
+  _Line('lineUs', tel: '18007848669'),
+  _Line('lineCa', tel: '18663663667'),
+  _Line('lineUk', url: _nhsUrl),
+  _Line('lineWho', url: _whoUrl),
+];
+
+/// The user's own country line first (by app language), then the rest.
+List<_Line> _linesFor(String lang) {
+  final local = switch (lang) {
+    'tr' => const _Line('lineTr', tel: '171'),
+    'de' => const _Line('lineDe', tel: '08008313131'),
+    'fr' => const _Line('lineFr', tel: '3989'),
+    'es' => const _Line('lineEs', url: _esUrl),
+    _ => null,
+  };
+  return [?local, ..._generalLines];
 }

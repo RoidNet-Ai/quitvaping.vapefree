@@ -2,8 +2,10 @@
 
 enum VapeType { disposable, pod, liquid }
 
-VapeType vapeTypeFrom(String? v) =>
-    VapeType.values.firstWhere((t) => t.name == v, orElse: () => VapeType.disposable);
+VapeType vapeTypeFrom(String? v) => VapeType.values.firstWhere(
+  (t) => t.name == v,
+  orElse: () => VapeType.disposable,
+);
 
 /// Typical starting estimates per vape type (editable by the user).
 class VapeDefaults {
@@ -14,10 +16,10 @@ class VapeDefaults {
   final double perWeek;
 
   static VapeDefaults of(VapeType t) => switch (t) {
-        VapeType.disposable => const VapeDefaults(600, 40, 12, 2),
-        VapeType.pod => const VapeDefaults(200, 50, 6, 3),
-        VapeType.liquid => const VapeDefaults(1500, 90, 15, 1),
-      };
+    VapeType.disposable => const VapeDefaults(600, 40, 12, 2),
+    VapeType.pod => const VapeDefaults(200, 50, 6, 3),
+    VapeType.liquid => const VapeDefaults(1500, 90, 15, 1),
+  };
 }
 
 class Currency {
@@ -99,54 +101,53 @@ class Profile {
     double? goalAmount,
     String? buddyName,
     String? buddyPhone,
-  }) =>
-      Profile(
-        quitAtMs: quitAtMs ?? this.quitAtMs,
-        vapeType: vapeType ?? this.vapeType,
-        unitsPerWeek: unitsPerWeek ?? this.unitsPerWeek,
-        costPerUnit: costPerUnit ?? this.costPerUnit,
-        currency: currency ?? this.currency,
-        puffsPerUnit: puffsPerUnit ?? this.puffsPerUnit,
-        nicotineMgPerUnit: nicotineMgPerUnit ?? this.nicotineMgPerUnit,
-        reasons: reasons ?? this.reasons,
-        bestStreakMs: bestStreakMs ?? this.bestStreakMs,
-        goalName: goalName ?? this.goalName,
-        goalAmount: goalAmount ?? this.goalAmount,
-        buddyName: buddyName ?? this.buddyName,
-        buddyPhone: buddyPhone ?? this.buddyPhone,
-      );
+  }) => Profile(
+    quitAtMs: quitAtMs ?? this.quitAtMs,
+    vapeType: vapeType ?? this.vapeType,
+    unitsPerWeek: unitsPerWeek ?? this.unitsPerWeek,
+    costPerUnit: costPerUnit ?? this.costPerUnit,
+    currency: currency ?? this.currency,
+    puffsPerUnit: puffsPerUnit ?? this.puffsPerUnit,
+    nicotineMgPerUnit: nicotineMgPerUnit ?? this.nicotineMgPerUnit,
+    reasons: reasons ?? this.reasons,
+    bestStreakMs: bestStreakMs ?? this.bestStreakMs,
+    goalName: goalName ?? this.goalName,
+    goalAmount: goalAmount ?? this.goalAmount,
+    buddyName: buddyName ?? this.buddyName,
+    buddyPhone: buddyPhone ?? this.buddyPhone,
+  );
 
   Map<String, dynamic> toJson() => {
-        'quitAt': quitAtMs,
-        'type': vapeType.name,
-        'unitsPerWeek': unitsPerWeek,
-        'cost': costPerUnit,
-        'currency': currency,
-        'puffs': puffsPerUnit,
-        'nicotine': nicotineMgPerUnit,
-        'reasons': reasons,
-        'best': bestStreakMs,
-        'goalName': goalName,
-        'goalAmount': goalAmount,
-        'buddyName': buddyName,
-        'buddyPhone': buddyPhone,
-      };
+    'quitAt': quitAtMs,
+    'type': vapeType.name,
+    'unitsPerWeek': unitsPerWeek,
+    'cost': costPerUnit,
+    'currency': currency,
+    'puffs': puffsPerUnit,
+    'nicotine': nicotineMgPerUnit,
+    'reasons': reasons,
+    'best': bestStreakMs,
+    'goalName': goalName,
+    'goalAmount': goalAmount,
+    'buddyName': buddyName,
+    'buddyPhone': buddyPhone,
+  };
 
   factory Profile.fromJson(Map<String, dynamic> j) => Profile(
-        quitAtMs: (j['quitAt'] as num?)?.toInt(),
-        vapeType: vapeTypeFrom(j['type'] as String?),
-        unitsPerWeek: (j['unitsPerWeek'] as num?)?.toDouble() ?? 2,
-        costPerUnit: (j['cost'] as num?)?.toDouble() ?? 12,
-        currency: (j['currency'] as String?) ?? 'USD',
-        puffsPerUnit: (j['puffs'] as num?)?.toInt() ?? 600,
-        nicotineMgPerUnit: (j['nicotine'] as num?)?.toInt() ?? 40,
-        reasons: ((j['reasons'] as List?) ?? const []).cast<String>(),
-        bestStreakMs: (j['best'] as num?)?.toInt() ?? 0,
-        goalName: (j['goalName'] as String?) ?? '',
-        goalAmount: (j['goalAmount'] as num?)?.toDouble() ?? 0,
-        buddyName: (j['buddyName'] as String?) ?? '',
-        buddyPhone: (j['buddyPhone'] as String?) ?? '',
-      );
+    quitAtMs: (j['quitAt'] as num?)?.toInt(),
+    vapeType: vapeTypeFrom(j['type'] as String?),
+    unitsPerWeek: (j['unitsPerWeek'] as num?)?.toDouble() ?? 2,
+    costPerUnit: (j['cost'] as num?)?.toDouble() ?? 12,
+    currency: (j['currency'] as String?) ?? 'USD',
+    puffsPerUnit: (j['puffs'] as num?)?.toInt() ?? 600,
+    nicotineMgPerUnit: (j['nicotine'] as num?)?.toInt() ?? 40,
+    reasons: ((j['reasons'] as List?) ?? const []).cast<String>(),
+    bestStreakMs: (j['best'] as num?)?.toInt() ?? 0,
+    goalName: (j['goalName'] as String?) ?? '',
+    goalAmount: (j['goalAmount'] as num?)?.toDouble() ?? 0,
+    buddyName: (j['buddyName'] as String?) ?? '',
+    buddyPhone: (j['buddyPhone'] as String?) ?? '',
+  );
 }
 
 /// A craving the user logged, through the SOS flow.
@@ -172,22 +173,22 @@ class CravingLog {
   DateTime get at => DateTime.fromMillisecondsSinceEpoch(atMs);
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'at': atMs,
-        'trigger': trigger,
-        'intensity': intensity,
-        'resisted': resisted,
-        'note': note,
-      };
+    'id': id,
+    'at': atMs,
+    'trigger': trigger,
+    'intensity': intensity,
+    'resisted': resisted,
+    'note': note,
+  };
 
   factory CravingLog.fromJson(Map<String, dynamic> j) => CravingLog(
-        id: j['id'] as String,
-        atMs: (j['at'] as num).toInt(),
-        trigger: (j['trigger'] as String?) ?? 'trgOther',
-        intensity: (j['intensity'] as num?)?.toInt() ?? 5,
-        resisted: (j['resisted'] as bool?) ?? true,
-        note: (j['note'] as String?) ?? '',
-      );
+    id: j['id'] as String,
+    atMs: (j['at'] as num).toInt(),
+    trigger: (j['trigger'] as String?) ?? 'trgOther',
+    intensity: (j['intensity'] as num?)?.toInt() ?? 5,
+    resisted: (j['resisted'] as bool?) ?? true,
+    note: (j['note'] as String?) ?? '',
+  );
 }
 
 class MoodEntry {
@@ -207,15 +208,19 @@ class MoodEntry {
 
   DateTime get at => DateTime.fromMillisecondsSinceEpoch(atMs);
 
-  Map<String, dynamic> toJson() =>
-      {'id': id, 'at': atMs, 'mood': mood, 'note': note};
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'at': atMs,
+    'mood': mood,
+    'note': note,
+  };
 
   factory MoodEntry.fromJson(Map<String, dynamic> j) => MoodEntry(
-        id: j['id'] as String,
-        atMs: (j['at'] as num).toInt(),
-        mood: (j['mood'] as num?)?.toInt() ?? 3,
-        note: (j['note'] as String?) ?? '',
-      );
+    id: j['id'] as String,
+    atMs: (j['at'] as num).toInt(),
+    mood: (j['mood'] as num?)?.toInt() ?? 3,
+    note: (j['note'] as String?) ?? '',
+  );
 }
 
 /// A slip: the user vaped again. Stores how long the streak was.
@@ -234,13 +239,17 @@ class SlipLog {
 
   DateTime get at => DateTime.fromMillisecondsSinceEpoch(atMs);
 
-  Map<String, dynamic> toJson() =>
-      {'id': id, 'at': atMs, 'streak': streakMs, 'reset': reset};
+  Map<String, dynamic> toJson() => {
+    'id': id,
+    'at': atMs,
+    'streak': streakMs,
+    'reset': reset,
+  };
 
   factory SlipLog.fromJson(Map<String, dynamic> j) => SlipLog(
-        id: j['id'] as String,
-        atMs: (j['at'] as num).toInt(),
-        streakMs: (j['streak'] as num?)?.toInt() ?? 0,
-        reset: (j['reset'] as bool?) ?? false,
-      );
+    id: j['id'] as String,
+    atMs: (j['at'] as num).toInt(),
+    streakMs: (j['streak'] as num?)?.toInt() ?? 0,
+    reset: (j['reset'] as bool?) ?? false,
+  );
 }

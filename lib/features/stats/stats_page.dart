@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/engine.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/purchases/pro_gate.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
@@ -17,19 +18,39 @@ class _Badge {
 List<_Badge> _badges(AppState app, Progress p) {
   final best = p.bestStreak;
   return [
-    _Badge('achFirstDay', Icons.wb_sunny_rounded, best >= const Duration(days: 1)),
-    _Badge('achThreeDays', Icons.local_fire_department_rounded,
-        best >= const Duration(days: 3)),
-    _Badge('achWeek', Icons.calendar_view_week_rounded,
-        best >= const Duration(days: 7)),
-    _Badge('achMonth', Icons.calendar_month_rounded,
-        best >= const Duration(days: 30)),
-    _Badge('achYear', Icons.workspace_premium_rounded,
-        best >= const Duration(days: 365)),
+    _Badge(
+      'achFirstDay',
+      Icons.wb_sunny_rounded,
+      best >= const Duration(days: 1),
+    ),
+    _Badge(
+      'achThreeDays',
+      Icons.local_fire_department_rounded,
+      best >= const Duration(days: 3),
+    ),
+    _Badge(
+      'achWeek',
+      Icons.calendar_view_week_rounded,
+      best >= const Duration(days: 7),
+    ),
+    _Badge(
+      'achMonth',
+      Icons.calendar_month_rounded,
+      best >= const Duration(days: 30),
+    ),
+    _Badge(
+      'achYear',
+      Icons.workspace_premium_rounded,
+      best >= const Duration(days: 365),
+    ),
     _Badge('achResisted10', Icons.shield_rounded, app.resistedCount >= 10),
     _Badge('achResisted50', Icons.security_rounded, app.resistedCount >= 50),
     _Badge('achMoney100', Icons.savings_rounded, p.moneySaved >= 100),
-    _Badge('achReasons', Icons.favorite_rounded, app.profile.reasons.isNotEmpty),
+    _Badge(
+      'achReasons',
+      Icons.favorite_rounded,
+      app.profile.reasons.isNotEmpty,
+    ),
     _Badge('achJournal', Icons.edit_note_rounded, app.moods.length >= 5),
   ];
 }
@@ -69,31 +90,41 @@ class StatsPage extends ConsumerWidget {
     final badges = _badges(app, progress);
 
     Widget section(String key) => Padding(
-          padding: const EdgeInsets.only(top: 24, bottom: 12),
-          child: Text(context.tr(key),
-              style: theme.textTheme.titleMedium
-                  ?.copyWith(fontWeight: FontWeight.w800)),
-        );
+      padding: const EdgeInsets.only(top: 24, bottom: 12),
+      child: Text(
+        context.tr(key),
+        style: theme.textTheme.titleMedium?.copyWith(
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+    );
 
     Widget pill(String label, String value, Color color) => Expanded(
-          child: Card(
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                children: [
-                  Text(value,
-                      style: theme.textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.w800, color: color)),
-                  const SizedBox(height: 2),
-                  Text(label,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: scheme.onSurfaceVariant)),
-                ],
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            children: [
+              Text(
+                value,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: color,
+                ),
               ),
-            ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
+              ),
+            ],
           ),
-        );
+        ),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('statsTitle'))),
@@ -104,14 +135,23 @@ class StatsPage extends ConsumerWidget {
             const SizedBox(height: 8),
             Row(
               children: [
-                pill(context.tr('bestStreak'),
-                    shortDuration(context, progress.bestStreak), scheme.primary),
+                pill(
+                  context.tr('bestStreak'),
+                  shortDuration(context, progress.bestStreak),
+                  scheme.primary,
+                ),
                 const SizedBox(width: 8),
-                pill(context.tr('totalResisted'),
-                    formatCount(context, app.resistedCount), AppColors.money(context)),
+                pill(
+                  context.tr('totalResisted'),
+                  formatCount(context, app.resistedCount),
+                  AppColors.money(context),
+                ),
                 const SizedBox(width: 8),
-                pill(context.tr('totalSlips'),
-                    formatCount(context, app.slips.length), AppColors.danger(context)),
+                pill(
+                  context.tr('totalSlips'),
+                  formatCount(context, app.slips.length),
+                  AppColors.danger(context),
+                ),
               ],
             ),
             section('last7Days'),
@@ -170,11 +210,14 @@ class StatsPage extends ConsumerWidget {
                         for (var i = 0; i < 7; i++)
                           Expanded(
                             child: Text(
-                              formatCount(context,
-                                  today.subtract(Duration(days: 6 - i)).day),
+                              formatCount(
+                                context,
+                                today.subtract(Duration(days: 6 - i)).day,
+                              ),
                               textAlign: TextAlign.center,
                               style: theme.textTheme.labelSmall?.copyWith(
-                                  color: scheme.onSurfaceVariant),
+                                color: scheme.onSurfaceVariant,
+                              ),
                             ),
                           ),
                       ],
@@ -183,17 +226,27 @@ class StatsPage extends ConsumerWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.circle,
-                            size: 10, color: AppColors.money(context)),
+                        Icon(
+                          Icons.circle,
+                          size: 10,
+                          color: AppColors.money(context),
+                        ),
                         const SizedBox(width: 6),
-                        Text(context.tr('legendResisted'),
-                            style: theme.textTheme.bodySmall),
+                        Text(
+                          context.tr('legendResisted'),
+                          style: theme.textTheme.bodySmall,
+                        ),
                         const SizedBox(width: 16),
-                        Icon(Icons.circle,
-                            size: 10, color: AppColors.warm(context)),
+                        Icon(
+                          Icons.circle,
+                          size: 10,
+                          color: AppColors.warm(context),
+                        ),
                         const SizedBox(width: 6),
-                        Text(context.tr('legendSlipped'),
-                            style: theme.textTheme.bodySmall),
+                        Text(
+                          context.tr('legendSlipped'),
+                          style: theme.textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ],
@@ -201,44 +254,56 @@ class StatsPage extends ConsumerWidget {
               ),
             ),
             section('topTriggers'),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(16),
-                child: topTriggers.isEmpty
-                    ? Text(context.tr('noTriggersYet'),
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                            color: scheme.onSurfaceVariant))
-                    : Column(
-                        children: [
-                          for (final e in topTriggers.take(5))
-                            Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 6),
-                              child: Row(
-                                children: [
-                                  SizedBox(
-                                    width: 120,
-                                    child: Text(context.tr(e.key),
+            ProGate(
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: topTriggers.isEmpty
+                      ? Text(
+                          context.tr('noTriggersYet'),
+                          style: theme.textTheme.bodyMedium?.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
+                        )
+                      : Column(
+                          children: [
+                            for (final e in topTriggers.take(5))
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 6,
+                                ),
+                                child: Row(
+                                  children: [
+                                    SizedBox(
+                                      width: 120,
+                                      child: Text(
+                                        context.tr(e.key),
                                         maxLines: 1,
-                                        overflow: TextOverflow.ellipsis),
-                                  ),
-                                  Expanded(
-                                    child: LinearProgressIndicator(
-                                      value: e.value / topTriggers.first.value,
-                                      minHeight: 8,
-                                      borderRadius: BorderRadius.circular(4),
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(
-                                    width: 32,
-                                    child: Text(formatCount(context, e.value),
+                                    Expanded(
+                                      child: LinearProgressIndicator(
+                                        value:
+                                            e.value / topTriggers.first.value,
+                                        minHeight: 8,
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                    ),
+                                    SizedBox(
+                                      width: 32,
+                                      child: Text(
+                                        formatCount(context, e.value),
                                         textAlign: TextAlign.end,
-                                        style: theme.textTheme.labelLarge),
-                                  ),
-                                ],
+                                        style: theme.textTheme.labelLarge,
+                                      ),
+                                    ),
+                                  ],
+                                ),
                               ),
-                            ),
-                        ],
-                      ),
+                          ],
+                        ),
+                ),
               ),
             ),
             section('achievements'),
@@ -259,15 +324,21 @@ class StatsPage extends ConsumerWidget {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(b.icon,
-                                size: 32,
-                                color:
-                                    b.earned ? AppColors.warm(context) : scheme.outline),
+                            Icon(
+                              b.icon,
+                              size: 32,
+                              color: b.earned
+                                  ? AppColors.warm(context)
+                                  : scheme.outline,
+                            ),
                             const SizedBox(height: 6),
-                            Text(context.tr(b.key),
-                                textAlign: TextAlign.center,
-                                style: theme.textTheme.labelMedium?.copyWith(
-                                    fontWeight: FontWeight.w700)),
+                            Text(
+                              context.tr(b.key),
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ],
                         ),
                       ),

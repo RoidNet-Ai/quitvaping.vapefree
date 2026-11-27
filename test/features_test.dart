@@ -10,7 +10,11 @@ import 'widget_test.dart' show wrap, tall;
 void main() {
   test('profile keeps goal and buddy through JSON', () {
     const p = Profile(
-        goalName: 'Trip', goalAmount: 150, buddyName: 'Sam', buddyPhone: '123');
+      goalName: 'Trip',
+      goalAmount: 150,
+      buddyName: 'Sam',
+      buddyPhone: '123',
+    );
     final q = Profile.fromJson(p.toJson());
     expect(q.goalName, 'Trip');
     expect(q.goalAmount, 150);
@@ -20,7 +24,8 @@ void main() {
   test('reminder settings survive JSON and default to off', () {
     expect(const AppState().reminderOn, false);
     final s = AppState.fromJson(
-        const AppState(reminderOn: true, reminderMinutes: 480).toJson());
+      const AppState(reminderOn: true, reminderMinutes: 480).toJson(),
+    );
     expect(s.reminderOn, true);
     expect(s.reminderMinutes, 480);
   });

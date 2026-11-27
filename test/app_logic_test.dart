@@ -10,7 +10,9 @@ import 'seed.dart';
 void main() {
   group('Progress', () {
     final profile = Profile(
-      quitAtMs: seedNow.subtract(const Duration(days: 14)).millisecondsSinceEpoch,
+      quitAtMs: seedNow
+          .subtract(const Duration(days: 14))
+          .millisecondsSinceEpoch,
       unitsPerWeek: 3,
       costPerUnit: 10,
       puffsPerUnit: 600,
@@ -33,19 +35,24 @@ void main() {
 
     test('a quit time in the future never goes negative', () {
       final future = Profile(
-          quitAtMs: seedNow.add(const Duration(hours: 1)).millisecondsSinceEpoch);
+        quitAtMs: seedNow.add(const Duration(hours: 1)).millisecondsSinceEpoch,
+      );
       expect(Progress(future, seedNow).smokeFree, Duration.zero);
     });
 
     test('best streak keeps the longest of stored and current', () {
       final withBest = profile.copyWith(
-          bestStreakMs: const Duration(days: 30).inMilliseconds);
+        bestStreakMs: const Duration(days: 30).inMilliseconds,
+      );
       expect(Progress(withBest, seedNow).bestStreak, const Duration(days: 30));
     });
 
     test('all milestones reached after a year', () {
       final old = Profile(
-          quitAtMs: seedNow.subtract(const Duration(days: 400)).millisecondsSinceEpoch);
+        quitAtMs: seedNow
+            .subtract(const Duration(days: 400))
+            .millisecondsSinceEpoch,
+      );
       final q = Progress(old, seedNow);
       expect(q.next, isNull);
       expect(q.nextFraction, 1);
@@ -73,11 +80,14 @@ void main() {
     test('every key used in code exists', () {
       final used = <String>{};
       final re = RegExp(r"tr\('([A-Za-z0-9]+)'");
-      for (final f in Directory('lib')
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.dart'))) {
-        used.addAll(re.allMatches(f.readAsStringSync()).map((m) => m.group(1)!));
+      for (final f
+          in Directory('lib')
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((f) => f.path.endsWith('.dart'))) {
+        used.addAll(
+          re.allMatches(f.readAsStringSync()).map((m) => m.group(1)!),
+        );
       }
       final dynamicKeys = <String>{
         ...triggerKeys,

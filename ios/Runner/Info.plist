@@ -4,22 +4,29 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
-	<key>NSCameraUsageDescription</key>
-	<string>Take progress photos for your challenge. Photos stay on your device.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Choose progress photos for your challenge. Photos stay on your device.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>75 Soft Challenge Tracker</string>
+	<string>Quit Vaping</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>GADApplicationIdentifier</key>
+	<string>ca-app-pub-1953373847953177~6195418734</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>ar</string>
+		<string>tr</string>
+		<string>es</string>
+		<string>de</string>
+		<string>fr</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>Quit Vaping</string>
 	<key>CFBundlePackageType</key>

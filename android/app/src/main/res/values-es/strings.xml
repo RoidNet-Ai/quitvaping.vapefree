@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dejar de Vapear</string>
+    <string name="widget_description">Días sin vapear y dinero ahorrado</string>
+</resources>

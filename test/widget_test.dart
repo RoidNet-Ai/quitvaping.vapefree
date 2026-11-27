@@ -11,14 +11,22 @@ import 'package:quitvaping/features/onboarding/onboarding_page.dart';
 import 'package:quitvaping/features/settings/settings_page.dart';
 import 'package:quitvaping/features/stats/stats_page.dart';
 
+import 'package:quitvaping/core/l10n/strings.dart';
+
 import 'seed.dart';
 
-Widget wrap(Widget child, {bool arabic = false, List<Override>? overrides}) {
+Widget wrap(
+  Widget child, {
+  bool arabic = false,
+  String? lang,
+  List<Override>? overrides,
+}) {
+  final code = lang ?? (arabic ? 'ar' : 'en');
   return ProviderScope(
-    overrides: overrides ?? seedOverrides(arabic: arabic),
+    overrides: overrides ?? seedOverrides(lang: code),
     child: MaterialApp(
-      locale: Locale(arabic ? 'ar' : 'en'),
-      supportedLocales: const [Locale('en'), Locale('ar')],
+      locale: Locale(code),
+      supportedLocales: [for (final c in Strings.supported) Locale(c)],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       home: child,
     ),
@@ -78,23 +86,28 @@ void main() {
     expect(find.text('Settings'), findsWidgets);
   });
 
-  testWidgets('onboarding walks to the end and saves the profile',
-      (tester) async {
+  testWidgets('onboarding walks to the end and saves the profile', (
+    tester,
+  ) async {
     await tall(tester);
-    final container = ProviderContainer(overrides: [
-      initialStateProvider.overrideWithValue(const AppState()),
-      clockProvider.overrideWithValue(() => seedNow),
-      liveClockProvider.overrideWithValue(false),
-    ]);
+    final container = ProviderContainer(
+      overrides: [
+        initialStateProvider.overrideWithValue(const AppState()),
+        clockProvider.overrideWithValue(() => seedNow),
+        liveClockProvider.overrideWithValue(false),
+      ],
+    );
     addTearDown(container.dispose);
-    await tester.pumpWidget(UncontrolledProviderScope(
-      container: container,
-      child: const MaterialApp(
-        supportedLocales: [Locale('en'), Locale('ar')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        home: OnboardingPage(),
+    await tester.pumpWidget(
+      UncontrolledProviderScope(
+        container: container,
+        child: const MaterialApp(
+          supportedLocales: [Locale('en'), Locale('ar')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          home: OnboardingPage(),
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     expect(find.text('Your vape-free journey starts now'), findsOneWidget);
     for (var i = 0; i < 3; i++) {
@@ -111,7 +124,9 @@ void main() {
     await tester.pumpWidget(wrap(const CravingPage()));
     await tester.pumpAndSettle();
     expect(find.text('What set it off?'), findsOneWidget);
-    await tester.pumpWidget(wrap(CravingPage(key: UniqueKey(), startActive: true)));
+    await tester.pumpWidget(
+      wrap(CravingPage(key: UniqueKey(), startActive: true)),
+    );
     await tester.pump(const Duration(milliseconds: 100));
     expect(find.text('03:34'), findsOneWidget);
     expect(find.text('Time left'), findsOneWidget);

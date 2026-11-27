@@ -1,0 +1,6 @@
+Version 1.0.0
+- Live-Timer zum Dampfen aufhören und Vape Tracker
+- Craving SOS, das dir beim Aufhören hilft
+- Sparziel, Gesundheitsetappen und tägliche Erinnerungen
+- Klarere Texte und Farben
+- Wenn dir die App gefällt, bewerte sie bitte.

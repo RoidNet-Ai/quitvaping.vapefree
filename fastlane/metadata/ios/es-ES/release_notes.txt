@@ -1,0 +1,6 @@
+Versión 1.0.0
+- Contador en vivo para dejar de vapear y seguimiento vape
+- SOS ansias para ayudarte a dejar de vapear
+- Meta de ahorro, hitos de salud y recordatorios diarios
+- Texto y colores más claros
+- Si te gusta la app, valórala, por favor.

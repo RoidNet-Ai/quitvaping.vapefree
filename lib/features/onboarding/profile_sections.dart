@@ -6,16 +6,16 @@ import '../../core/models/models.dart';
 import '../../core/utils/format.dart';
 
 String _unitKey(VapeType t) => switch (t) {
-      VapeType.disposable => 'unitDisposable',
-      VapeType.pod => 'unitPod',
-      VapeType.liquid => 'unitLiquid',
-    };
+  VapeType.disposable => 'unitDisposable',
+  VapeType.pod => 'unitPod',
+  VapeType.liquid => 'unitLiquid',
+};
 
 String _typeKey(VapeType t) => switch (t) {
-      VapeType.disposable => 'typeDisposable',
-      VapeType.pod => 'typePod',
-      VapeType.liquid => 'typeLiquid',
-    };
+  VapeType.disposable => 'typeDisposable',
+  VapeType.pod => 'typePod',
+  VapeType.liquid => 'typeLiquid',
+};
 
 /// Vape type, weekly use, cost and currency, plus tunable estimates.
 class HabitSection extends StatefulWidget {
@@ -59,13 +59,15 @@ class _HabitSectionState extends State<HabitSection> {
     _cost.text = _num(d.cost);
     _puffs.text = '${d.puffs}';
     _nicotine.text = '${d.nicotineMg}';
-    widget.onChanged(v.copyWith(
-      vapeType: t,
-      costPerUnit: d.cost,
-      puffsPerUnit: d.puffs,
-      nicotineMgPerUnit: d.nicotineMg,
-      unitsPerWeek: d.perWeek,
-    ));
+    widget.onChanged(
+      v.copyWith(
+        vapeType: t,
+        costPerUnit: d.cost,
+        puffsPerUnit: d.puffs,
+        nicotineMgPerUnit: d.nicotineMg,
+        unitsPerWeek: d.perWeek,
+      ),
+    );
   }
 
   @override
@@ -90,8 +92,10 @@ class _HabitSectionState extends State<HabitSection> {
           ],
         ),
         const SizedBox(height: 20),
-        Text(context.tr('unitsPerWeek', {'unit': unit}),
-            style: theme.textTheme.titleSmall),
+        Text(
+          context.tr('unitsPerWeek', {'unit': unit}),
+          style: theme.textTheme.titleSmall,
+        ),
         Row(
           children: [
             Expanded(
@@ -108,8 +112,9 @@ class _HabitSectionState extends State<HabitSection> {
               child: Text(
                 formatCount(context, v.unitsPerWeek),
                 textAlign: TextAlign.center,
-                style: theme.textTheme.titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800),
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
               ),
             ),
           ],
@@ -121,7 +126,8 @@ class _HabitSectionState extends State<HabitSection> {
           decoration: InputDecoration(labelText: context.tr('costPerUnit')),
           onChanged: (s) {
             final x = double.tryParse(s.replaceAll(',', '.'));
-            if (x != null && x >= 0) widget.onChanged(v.copyWith(costPerUnit: x));
+            if (x != null && x >= 0)
+              widget.onChanged(v.copyWith(costPerUnit: x));
           },
         ),
         const SizedBox(height: 16),
@@ -135,7 +141,8 @@ class _HabitSectionState extends State<HabitSection> {
               ChoiceChip(
                 label: Text(c.code),
                 selected: v.currency == c.code,
-                onSelected: (_) => widget.onChanged(v.copyWith(currency: c.code)),
+                onSelected: (_) =>
+                    widget.onChanged(v.copyWith(currency: c.code)),
               ),
           ],
         ),
@@ -147,7 +154,9 @@ class _HabitSectionState extends State<HabitSection> {
             TextField(
               controller: _puffs,
               keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: context.tr('puffsPerUnit')),
+              decoration: InputDecoration(
+                labelText: context.tr('puffsPerUnit'),
+              ),
               onChanged: (s) {
                 final x = int.tryParse(s);
                 if (x != null && x >= 0) {
@@ -159,8 +168,9 @@ class _HabitSectionState extends State<HabitSection> {
             TextField(
               controller: _nicotine,
               keyboardType: TextInputType.number,
-              decoration:
-                  InputDecoration(labelText: context.tr('nicotinePerUnit')),
+              decoration: InputDecoration(
+                labelText: context.tr('nicotinePerUnit'),
+              ),
               onChanged: (s) {
                 final x = int.tryParse(s);
                 if (x != null && x >= 0) {
@@ -169,9 +179,12 @@ class _HabitSectionState extends State<HabitSection> {
               },
             ),
             const SizedBox(height: 8),
-            Text(context.tr('estimatesNote'),
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(
+              context.tr('estimatesNote'),
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 8),
           ],
         ),
@@ -207,7 +220,13 @@ class QuitTimeSection extends StatelessWidget {
       initialTime: TimeOfDay.fromDateTime(initial),
     );
     if (time == null) return;
-    var picked = DateTime(date.year, date.month, date.day, time.hour, time.minute);
+    var picked = DateTime(
+      date.year,
+      date.month,
+      date.day,
+      time.hour,
+      time.minute,
+    );
     if (picked.isAfter(now)) picked = now;
     onChanged(value.copyWith(quitAtMs: picked.millisecondsSinceEpoch));
   }
@@ -224,7 +243,8 @@ class QuitTimeSection extends StatelessWidget {
             Expanded(
               child: OutlinedButton.icon(
                 onPressed: () => onChanged(
-                    value.copyWith(quitAtMs: now.millisecondsSinceEpoch)),
+                  value.copyWith(quitAtMs: now.millisecondsSinceEpoch),
+                ),
                 icon: const Icon(Icons.bolt_rounded),
                 label: Text(context.tr('quitNow')),
               ),
@@ -243,8 +263,10 @@ class QuitTimeSection extends StatelessWidget {
           const SizedBox(height: 12),
           Card(
             child: ListTile(
-              leading: Icon(Icons.schedule_rounded,
-                  color: theme.colorScheme.primary),
+              leading: Icon(
+                Icons.schedule_rounded,
+                color: theme.colorScheme.primary,
+              ),
               title: Text(context.tr('quitAt')),
               subtitle: Text(formatDate(context, q, withTime: true)),
             ),
@@ -257,7 +279,11 @@ class QuitTimeSection extends StatelessWidget {
 
 /// Suggested reasons plus the user's own.
 class ReasonsSection extends StatefulWidget {
-  const ReasonsSection({super.key, required this.value, required this.onChanged});
+  const ReasonsSection({
+    super.key,
+    required this.value,
+    required this.onChanged,
+  });
 
   final Profile value;
   final ValueChanged<Profile> onChanged;
@@ -323,8 +349,9 @@ class _ReasonsSectionState extends State<ReasonsSection> {
                 controller: _controller,
                 textInputAction: TextInputAction.done,
                 onSubmitted: (_) => _addCustom(),
-                decoration:
-                    InputDecoration(hintText: context.tr('reasonsHint')),
+                decoration: InputDecoration(
+                  hintText: context.tr('reasonsHint'),
+                ),
               ),
             ),
             const SizedBox(width: 8),

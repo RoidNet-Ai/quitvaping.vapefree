@@ -8,7 +8,9 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/purchases/pro.dart';
 import '../../core/reminders.dart';
+import '../../core/risk.dart';
 import '../../core/store/app_store.dart';
 
 class SettingsPage extends ConsumerWidget {
@@ -20,17 +22,25 @@ class SettingsPage extends ConsumerWidget {
 
   Future<void> _rearm(WidgetRef ref, BuildContext context) async {
     final a = ref.read(appProvider);
-    await ref.read(reminderServiceProvider).schedule(
+    await ref
+        .read(reminderServiceProvider)
+        .schedule(
           enabled: a.reminderOn,
           minutesOfDay: a.reminderMinutes,
           langCode: Localizations.localeOf(context).languageCode,
           profile: a.profile,
           now: ref.read(clockProvider)(),
+          riskHours: a.riskOn
+              ? riskHours(a.cravings, ref.read(clockProvider)())
+              : const [],
         );
   }
 
   Future<void> _toggleReminder(
-      BuildContext context, WidgetRef ref, bool on) async {
+    BuildContext context,
+    WidgetRef ref,
+    bool on,
+  ) async {
     final ctrl = ref.read(appProvider.notifier);
     final messenger = ScaffoldMessenger.of(context);
     final denied = context.tr('remDenied');
@@ -49,8 +59,10 @@ class SettingsPage extends ConsumerWidget {
     final a = ref.read(appProvider);
     final picked = await showTimePicker(
       context: context,
-      initialTime:
-          TimeOfDay(hour: a.reminderMinutes ~/ 60, minute: a.reminderMinutes % 60),
+      initialTime: TimeOfDay(
+        hour: a.reminderMinutes ~/ 60,
+        minute: a.reminderMinutes % 60,
+      ),
     );
     if (picked == null) return;
     ref
@@ -67,17 +79,38 @@ class SettingsPage extends ConsumerWidget {
     final lang = Localizations.localeOf(context).languageCode;
 
     Widget header(String text) => Padding(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 4),
-          child: Text(text,
-              style: theme.textTheme.titleSmall
-                  ?.copyWith(color: theme.colorScheme.primary)),
-        );
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 20, 16, 4),
+      child: Text(
+        text,
+        style: theme.textTheme.titleSmall?.copyWith(
+          color: theme.colorScheme.primary,
+        ),
+      ),
+    );
 
     return Scaffold(
       appBar: AppBar(title: Text(context.tr('settingsTitle'))),
       body: SafeArea(
         child: ListView(
           children: [
+            if (ref.watch(purchaseServiceProvider).configured)
+              ListTile(
+                leading: const Icon(Icons.workspace_premium_rounded),
+                title: Text(context.tr('setProTitle')),
+                subtitle: Text(
+                  context.tr(
+                    ref.watch(proProvider) ? 'setProActive' : 'setProUpsell',
+                  ),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => ref.watch(proProvider)
+                    ? _open(
+                        Theme.of(context).platform == TargetPlatform.iOS
+                            ? 'https://apps.apple.com/account/subscriptions'
+                            : 'https://play.google.com/store/account/subscriptions',
+                      )
+                    : context.push('/paywall?t=settings'),
+              ),
             header(context.tr('sectionJourney')),
             ListTile(
               leading: const Icon(Icons.tune_rounded),
@@ -85,6 +118,13 @@ class SettingsPage extends ConsumerWidget {
               subtitle: Text(context.tr('profileSub')),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () => context.push('/profile'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.trending_down_rounded),
+              title: Text(context.tr('taperTitle')),
+              subtitle: Text(context.tr('taperSub')),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => context.push('/taper'),
             ),
             header(context.tr('sectionGeneral')),
             SwitchListTile(
@@ -99,22 +139,35 @@ class SettingsPage extends ConsumerWidget {
                 leading: const SizedBox(width: 24),
                 title: Text(context.tr('remTime')),
                 trailing: Text(
-                    TimeOfDay(
-                            hour: app.reminderMinutes ~/ 60,
-                            minute: app.reminderMinutes % 60)
-                        .format(context),
-                    style: theme.textTheme.titleMedium
-                        ?.copyWith(fontWeight: FontWeight.w700)),
+                  TimeOfDay(
+                    hour: app.reminderMinutes ~/ 60,
+                    minute: app.reminderMinutes % 60,
+                  ).format(context),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
                 onTap: () => _pickTime(context, ref),
+              ),
+            if (app.reminderOn)
+              SwitchListTile(
+                secondary: const Icon(Icons.schedule_rounded),
+                title: Text(context.tr('riskSetTitle')),
+                subtitle: Text(context.tr('riskSetSub')),
+                value: app.riskOn,
+                onChanged: (on) async {
+                  ref.read(appProvider.notifier).setRisk(on);
+                  await _rearm(ref, context);
+                },
               ),
             ListTile(
               leading: const Icon(Icons.language_rounded),
               title: Text(context.tr('language')),
-              subtitle: Text(switch (app.localeCode) {
-                'en' => context.tr('langEn'),
-                'ar' => context.tr('langAr'),
-                _ => context.tr('langSystem'),
-              }),
+              subtitle: Text(
+                app.localeCode == 'system'
+                    ? context.tr('langSystem')
+                    : context.tr(_langKey(app.localeCode)),
+              ),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: () {
                 showModalBottomSheet(
@@ -131,12 +184,14 @@ class SettingsPage extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           RadioListTile<String>(
-                              value: 'system',
-                              title: Text(context.tr('langSystem'))),
-                          RadioListTile<String>(
-                              value: 'en', title: Text(context.tr('langEn'))),
-                          RadioListTile<String>(
-                              value: 'ar', title: Text(context.tr('langAr'))),
+                            value: 'system',
+                            title: Text(context.tr('langSystem')),
+                          ),
+                          for (final code in Strings.supported)
+                            RadioListTile<String>(
+                              value: code,
+                              title: Text(context.tr(_langKey(code))),
+                            ),
                         ],
                       ),
                     ),
@@ -168,14 +223,17 @@ class SettingsPage extends ConsumerWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           RadioListTile<String>(
-                              value: 'system',
-                              title: Text(context.tr('themeSystem'))),
+                            value: 'system',
+                            title: Text(context.tr('themeSystem')),
+                          ),
                           RadioListTile<String>(
-                              value: 'light',
-                              title: Text(context.tr('themeLight'))),
+                            value: 'light',
+                            title: Text(context.tr('themeLight')),
+                          ),
                           RadioListTile<String>(
-                              value: 'dark',
-                              title: Text(context.tr('themeDark'))),
+                            value: 'dark',
+                            title: Text(context.tr('themeDark')),
+                          ),
                         ],
                       ),
                     ),
@@ -207,7 +265,8 @@ class SettingsPage extends ConsumerWidget {
                   await review.requestReview();
                 } else {
                   await review.openStoreListing(
-                      appStoreId: AppConfig.appStoreId);
+                    appStoreId: AppConfig.appStoreId,
+                  );
                 }
               },
             ),
@@ -216,15 +275,17 @@ class SettingsPage extends ConsumerWidget {
               title: Text(context.tr('shareApp')),
               onTap: () {
                 final box = context.findRenderObject() as RenderBox?;
-                SharePlus.instance.share(ShareParams(
-                  text: context.tr('shareText', {
-                    'name': context.tr('appName'),
-                    'url': AppConfig.playStoreUrl,
-                  }),
-                  sharePositionOrigin: box == null
-                      ? null
-                      : box.localToGlobal(Offset.zero) & box.size,
-                ));
+                SharePlus.instance.share(
+                  ShareParams(
+                    text: context.tr('shareText', {
+                      'name': context.tr('appName'),
+                      'url': AppConfig.playStoreUrl,
+                    }),
+                    sharePositionOrigin: box == null
+                        ? null
+                        : box.localToGlobal(Offset.zero) & box.size,
+                  ),
+                );
               },
             ),
             ListTile(
@@ -288,13 +349,19 @@ class SettingsPage extends ConsumerWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(context.tr('developedBy'),
-                          style: theme.textTheme.titleSmall
-                              ?.copyWith(fontWeight: FontWeight.w700)),
+                      Text(
+                        context.tr('developedBy'),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
                       const SizedBox(height: 4),
-                      Text(context.tr('customAppPitch'),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant)),
+                      Text(
+                        context.tr('customAppPitch'),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
                       const SizedBox(height: 8),
                       Row(
                         children: [
@@ -321,7 +388,8 @@ class SettingsPage extends ConsumerWidget {
                                 : '—',
                           }),
                           style: theme.textTheme.bodySmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant),
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
@@ -375,18 +443,17 @@ class SettingsPage extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(context.tr('feedback'),
-                style: Theme.of(context)
-                    .textTheme
-                    .titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w700)),
+            Text(
+              context.tr('feedback'),
+              style: Theme.of(context).textTheme.titleLarge
+                  ?.copyWith(fontWeight: FontWeight.w700),
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: controller,
               maxLines: 4,
               autofocus: true,
-              decoration:
-                  InputDecoration(hintText: context.tr('feedbackHint')),
+              decoration: InputDecoration(hintText: context.tr('feedbackHint')),
             ),
             const SizedBox(height: 12),
             FilledButton(
@@ -413,8 +480,12 @@ class SettingsPage extends ConsumerWidget {
       ),
     );
     if (sent == true && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(context.tr('feedbackThanks'))));
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.tr('feedbackThanks'))));
     }
   }
 }
+
+/// String key holding a language's own name, e.g. `langTr`.
+String _langKey(String code) =>
+    'lang${code[0].toUpperCase()}${code.substring(1)}';

@@ -1,0 +1,6 @@
+Sürüm 1.0.0
+- Canlı vape bırakma sayacı ve vape takibi
+- Vapeyi bırakmana yardım eden Kriz SOS
+- Birikim hedefi, sağlık aşamaları ve günlük hatırlatmalar
+- Daha net metin ve renkler
+- Uygulamayı beğendiysen lütfen puanla.

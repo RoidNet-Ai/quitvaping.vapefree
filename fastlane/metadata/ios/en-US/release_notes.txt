@@ -1,0 +1,6 @@
+Version 1.0.0
+- Live quit vaping timer and vape tracker
+- Craving SOS to help you stop vaping
+- Savings goal, health milestones and daily reminders
+- Clearer text and colors
+- Enjoying the app? Please leave a rating.

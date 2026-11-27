@@ -1,7 +1,7 @@
 /// Central app configuration. Nothing app-specific is hardcoded elsewhere.
 class AppConfig {
   static const String appNameEn = 'Quit Vaping: Vape Free';
-  static const String appNameAr = 'ترك التدخين الإلكتروني: بدون فيب';
+  static const String appNameAr = 'ترك السجائر الإلكترونية';
   static const String packageName = 'com.roidnet.quitvaping.vapefree';
 
   static String get packageSuffix =>
@@ -37,8 +37,7 @@ class AppConfig {
     return 'https://wa.me/${whatsappNumber.replaceAll('+', '').replaceAll(' ', '')}?text=${Uri.encodeComponent(message)}';
   }
 
-  static String get appStoreUrl =>
-      'https://apps.apple.com/app/id$appStoreId';
+  static String get appStoreUrl => 'https://apps.apple.com/app/id$appStoreId';
   static String get playStoreUrl =>
       'https://play.google.com/store/apps/details?id=$packageName';
 }

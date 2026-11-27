@@ -4,11 +4,12 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
-import '../../core/config/app_config.dart';
 import '../../core/engine.dart';
 import '../../core/l10n/strings.dart';
+import '../../core/models/taper.dart';
+import '../learn/learn_page.dart' show lessonCount;
+import '../../core/purchases/pro_gate.dart';
 import '../../core/store/app_store.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/format.dart';
@@ -58,11 +59,11 @@ class _HomePageState extends ConsumerState<HomePage> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(context.tr('slipTitle'),
-                  style: Theme.of(context)
-                      .textTheme
-                      .titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+              Text(
+                context.tr('slipTitle'),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w800),
+              ),
               const SizedBox(height: 8),
               Text(context.tr('slipBody')),
               const SizedBox(height: 20),
@@ -82,9 +83,11 @@ class _HomePageState extends ConsumerState<HomePage> {
     );
     if (choice == null || !mounted) return;
     ctrl.recordSlip(reset: choice);
-    messenger.showSnackBar(SnackBar(
-      content: Text(this.context.tr(choice ? 'slipResetDone' : 'slipLogged')),
-    ));
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(this.context.tr(choice ? 'slipResetDone' : 'slipLogged')),
+      ),
+    );
   }
 
   @override
@@ -105,12 +108,18 @@ class _HomePageState extends ConsumerState<HomePage> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
           children: [
-            Text(_greeting(context, now),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
-            Text(context.tr('homeSubtitle'),
-                style: theme.textTheme.headlineSmall
-                    ?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              _greeting(context, now),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+            Text(
+              context.tr('homeSubtitle'),
+              style: theme.textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.w800,
+              ),
+            ),
             const SizedBox(height: 16),
             _Hero(progress: progress),
             const SizedBox(height: 16),
@@ -120,17 +129,34 @@ class _HomePageState extends ConsumerState<HomePage> {
             const SizedBox(height: 16),
             _NextMilestone(progress: progress),
             const SizedBox(height: 16),
-            _GoalCard(progress: progress),
+            ProGate(child: _GoalCard(progress: progress)),
             const SizedBox(height: 12),
             Align(
               alignment: AlignmentDirectional.centerStart,
               child: OutlinedButton.icon(
-                onPressed: () => _share(context, progress),
+                onPressed: () => context.push('/card'),
                 icon: const Icon(Icons.ios_share_rounded, size: 18),
                 label: Text(context.tr('shareProgress')),
               ),
             ),
             const SizedBox(height: 16),
+            _CheckInCard(),
+            const SizedBox(height: 12),
+            Card(
+              child: ListTile(
+                leading: Icon(
+                  Icons.school_outlined,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                title: Text(context.tr('learnHomeTitle')),
+                subtitle: Text(
+                  context.tr('learnHomeSub', {'n': '$lessonCount'}),
+                ),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => context.push('/learn'),
+              ),
+            ),
+            const SizedBox(height: 12),
             _InfoCard(
               icon: Icons.favorite_rounded,
               color: AppColors.danger(context),
@@ -208,7 +234,8 @@ class _Hero extends StatelessWidget {
                   Text(
                     context.tr(days == 1 ? 'dayVapeFree' : 'daysVapeFree'),
                     style: theme.textTheme.titleSmall?.copyWith(
-                        color: scheme.onPrimary.withValues(alpha: 0.9)),
+                      color: scheme.onPrimary.withValues(alpha: 0.9),
+                    ),
                   ),
                   const SizedBox(height: 8),
                   Directionality(
@@ -233,7 +260,11 @@ class _Hero extends StatelessWidget {
 }
 
 class _RingPainter extends CustomPainter {
-  _RingPainter({required this.fraction, required this.track, required this.fill});
+  _RingPainter({
+    required this.fraction,
+    required this.track,
+    required this.fill,
+  });
   final double fraction;
   final Color track;
   final Color fill;
@@ -286,25 +317,36 @@ class _SosButton extends StatelessWidget {
                   color: theme.colorScheme.error,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.sos_rounded, color: theme.colorScheme.onError),
+                child: Icon(
+                  Icons.sos_rounded,
+                  color: theme.colorScheme.onError,
+                ),
               ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.tr('cravingSos'),
-                        style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                            color: theme.colorScheme.onErrorContainer)),
-                    Text(context.tr('cravingSosSub'),
-                        style: theme.textTheme.bodySmall?.copyWith(
-                            color: theme.colorScheme.onErrorContainer)),
+                    Text(
+                      context.tr('cravingSos'),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                    ),
+                    Text(
+                      context.tr('cravingSosSub'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onErrorContainer,
+                      ),
+                    ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right_rounded,
-                  color: theme.colorScheme.onErrorContainer),
+              Icon(
+                Icons.chevron_right_rounded,
+                color: theme.colorScheme.onErrorContainer,
+              ),
             ],
           ),
         ),
@@ -338,8 +380,9 @@ class _StatsGrid extends StatelessWidget {
         icon: Icons.science_rounded,
         color: AppColors.warm(context),
         label: context.tr('nicotineAvoided'),
-        value: context.tr('mgUnit',
-            {'n': formatCount(context, progress.nicotineAvoidedMg)}),
+        value: context.tr('mgUnit', {
+          'n': formatCount(context, progress.nicotineAvoidedMg),
+        }),
       ),
       _StatCell(
         icon: Icons.shield_rounded,
@@ -350,17 +393,21 @@ class _StatsGrid extends StatelessWidget {
     ];
     return Column(
       children: [
-        Row(children: [
-          Expanded(child: cells[0]),
-          const SizedBox(width: 12),
-          Expanded(child: cells[1]),
-        ]),
+        Row(
+          children: [
+            Expanded(child: cells[0]),
+            const SizedBox(width: 12),
+            Expanded(child: cells[1]),
+          ],
+        ),
         const SizedBox(height: 12),
-        Row(children: [
-          Expanded(child: cells[2]),
-          const SizedBox(width: 12),
-          Expanded(child: cells[3]),
-        ]),
+        Row(
+          children: [
+            Expanded(child: cells[2]),
+            const SizedBox(width: 12),
+            Expanded(child: cells[3]),
+          ],
+        ),
       ],
     );
   }
@@ -392,14 +439,20 @@ class _StatCell extends StatelessWidget {
             FittedBox(
               fit: BoxFit.scaleDown,
               alignment: AlignmentDirectional.centerStart,
-              child: Text(value,
-                  style: theme.textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800)),
+              child: Text(
+                value,
+                style: theme.textTheme.titleLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
             const SizedBox(height: 2),
-            Text(label,
-                style: theme.textTheme.bodySmall
-                    ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+            Text(
+              label,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
           ],
         ),
       ),
@@ -419,39 +472,54 @@ class _NextMilestone extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: next == null
-            ? Row(children: [
-                Icon(Icons.emoji_events_rounded,
-                    color: AppColors.warm(context)),
-                const SizedBox(width: 12),
-                Expanded(child: Text(context.tr('allMilestonesDone'))),
-              ])
+            ? Row(
+                children: [
+                  Icon(
+                    Icons.emoji_events_rounded,
+                    color: AppColors.warm(context),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(context.tr('allMilestonesDone'))),
+                ],
+              )
             : Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(context.tr('nextMilestone'),
-                      style: theme.textTheme.labelLarge?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
+                  Text(
+                    context.tr('nextMilestone'),
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: 4),
                   Row(
                     children: [
                       Expanded(
-                        child: Text(context.tr(next.key),
-                            style: theme.textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w800)),
+                        child: Text(
+                          context.tr(next.key),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                       Text(
                         context.tr('inTime', {
                           'time': shortDuration(
-                              context, next.after - progress.smokeFree)
+                            context,
+                            next.after - progress.smokeFree,
+                          ),
                         }),
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(context.tr('${next.key}Body'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
+                  Text(
+                    context.tr('${next.key}Body'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: 12),
                   LinearProgressIndicator(
                     value: progress.nextFraction,
@@ -494,15 +562,23 @@ class _InfoCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant)),
+                  Text(
+                    title,
+                    style: theme.textTheme.labelLarge?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
                   const SizedBox(height: 4),
-                  Text(body,
-                      style: (big
-                              ? theme.textTheme.titleMedium
-                              : theme.textTheme.bodyMedium)
-                          ?.copyWith(fontWeight: big ? FontWeight.w800 : null)),
+                  Text(
+                    body,
+                    style:
+                        (big
+                                ? theme.textTheme.titleMedium
+                                : theme.textTheme.bodyMedium)
+                            ?.copyWith(
+                              fontWeight: big ? FontWeight.w800 : null,
+                            ),
+                  ),
                 ],
               ),
             ),
@@ -511,21 +587,6 @@ class _InfoCard extends StatelessWidget {
       ),
     );
   }
-}
-
-void _share(BuildContext context, Progress progress) {
-  final box = context.findRenderObject() as RenderBox?;
-  SharePlus.instance.share(ShareParams(
-    text: context.tr('shareProgressText', {
-      'days': '${progress.smokeFree.inDays}',
-      'saved': formatMoney(
-          context, progress.moneySaved, progress.profile.currency),
-      'name': context.tr('appName'),
-      'url': AppConfig.playStoreUrl,
-    }),
-    sharePositionOrigin:
-        box == null ? null : box.localToGlobal(Offset.zero) & box.size,
-  ));
 }
 
 /// Savings goal: what the money is for, with a progress bar.
@@ -537,7 +598,8 @@ class _GoalCard extends ConsumerWidget {
     final p = ref.read(appProvider).profile;
     final name = TextEditingController(text: p.goalName);
     final amount = TextEditingController(
-        text: p.goalAmount > 0 ? p.goalAmount.round().toString() : '');
+      text: p.goalAmount > 0 ? p.goalAmount.round().toString() : '',
+    );
     final ctrl = ref.read(appProvider.notifier);
     await showModalBottomSheet<void>(
       context: context,
@@ -545,16 +607,20 @@ class _GoalCard extends ConsumerWidget {
       showDragHandle: true,
       builder: (ctx) => Padding(
         padding: EdgeInsets.fromLTRB(
-            20, 0, 20, 20 + MediaQuery.of(ctx).viewInsets.bottom),
+          20,
+          0,
+          20,
+          20 + MediaQuery.of(ctx).viewInsets.bottom,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(ctx.tr('goalSetPrompt'),
-                style: Theme.of(ctx)
-                    .textTheme
-                    .titleMedium
-                    ?.copyWith(fontWeight: FontWeight.w800)),
+            Text(
+              ctx.tr('goalSetPrompt'),
+              style: Theme.of(ctx).textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.w800),
+            ),
             const SizedBox(height: 12),
             TextField(
               controller: name,
@@ -570,8 +636,12 @@ class _GoalCard extends ConsumerWidget {
             FilledButton(
               onPressed: () {
                 final a = double.tryParse(amount.text.trim()) ?? 0;
-                ctrl.updateProfile(ref.read(appProvider).profile.copyWith(
-                    goalName: name.text.trim(), goalAmount: a));
+                ctrl.updateProfile(
+                  ref
+                      .read(appProvider)
+                      .profile
+                      .copyWith(goalName: name.text.trim(), goalAmount: a),
+                );
                 Navigator.pop(ctx);
               },
               child: Text(ctx.tr('goalSave')),
@@ -599,25 +669,35 @@ class _GoalCard extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                Icon(Icons.flag_rounded, color: money),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
+              Row(
+                children: [
+                  Icon(Icons.flag_rounded, color: money),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
                       has && p.goalName.isNotEmpty
                           ? p.goalName
                           : context.tr('goalTitle'),
-                      style: theme.textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w800)),
-                ),
-                Icon(Icons.edit_outlined,
-                    size: 18, color: theme.colorScheme.onSurfaceVariant),
-              ]),
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  Icon(
+                    Icons.edit_outlined,
+                    size: 18,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ],
+              ),
               const SizedBox(height: 10),
               if (!has)
-                Text(context.tr('goalSetPrompt'),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant))
+                Text(
+                  context.tr('goalSetPrompt'),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                )
               else ...[
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
@@ -630,18 +710,103 @@ class _GoalCard extends ConsumerWidget {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                    ratio >= 1
-                        ? context.tr('goalReached')
-                        : context.tr('goalProgress', {
-                            'saved': formatMoney(context, saved, p.currency),
-                            'target':
-                                formatMoney(context, p.goalAmount, p.currency),
-                          }),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.w600)),
+                  ratio >= 1
+                      ? context.tr('goalReached')
+                      : context.tr('goalProgress', {
+                          'saved': formatMoney(context, saved, p.currency),
+                          'target': formatMoney(
+                            context,
+                            p.goalAmount,
+                            p.currency,
+                          ),
+                        }),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One-tap daily check-in: did you stay vape free today?
+class _CheckInCard extends ConsumerWidget {
+  const _CheckInCard();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final app = ref.watch(appProvider);
+    final now = ref.read(clockProvider)();
+    final theme = Theme.of(context);
+    final answer = app.checkIns[dayKey(now)];
+    final streak = checkInStreak(app.checkIns, now);
+    final ctrl = ref.read(appProvider.notifier);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.event_available_rounded,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    context.tr('ciTitle'),
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                ),
+                if (streak > 1)
+                  Text(
+                    context.tr('ciStreak', {'n': '$streak'}),
+                    style: theme.textTheme.labelMedium?.copyWith(
+                      color: theme.colorScheme.primary,
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            if (answer == null) ...[
+              Text(context.tr('ciQuestion'), style: theme.textTheme.bodyLarge),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: FilledButton(
+                      onPressed: () => ctrl.setCheckIn(true),
+                      child: Text(context.tr('ciYes')),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => ctrl.setCheckIn(false),
+                      child: Text(context.tr('ciNo')),
+                    ),
+                  ),
+                ],
+              ),
+            ] else ...[
+              Text(
+                context.tr(answer ? 'ciYesMsg' : 'ciNoMsg'),
+                style: theme.textTheme.bodyLarge,
+              ),
+              TextButton(
+                onPressed: () => ctrl.setCheckIn(!answer),
+                child: Text(context.tr('ciChange')),
+              ),
+            ],
+          ],
         ),
       ),
     );

@@ -24,9 +24,12 @@ class HealthPage extends ConsumerWidget {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            Text(context.tr('healthIntro'),
-                style: theme.textTheme.bodyMedium
-                    ?.copyWith(color: scheme.onSurfaceVariant)),
+            Text(
+              context.tr('healthIntro'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: scheme.onSurfaceVariant,
+              ),
+            ),
             const SizedBox(height: 16),
             for (final m in Milestone.all) ...[
               _MilestoneTile(milestone: m, progress: progress),
@@ -36,13 +39,19 @@ class HealthPage extends ConsumerWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(Icons.info_outline_rounded,
-                    size: 18, color: scheme.onSurfaceVariant),
+                Icon(
+                  Icons.info_outline_rounded,
+                  size: 18,
+                  color: scheme.onSurfaceVariant,
+                ),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(context.tr('healthDisclaimer'),
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: scheme.onSurfaceVariant)),
+                  child: Text(
+                    context.tr('healthDisclaimer'),
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -65,8 +74,10 @@ class _MilestoneTile extends StatelessWidget {
     final reached = progress.smokeFree >= milestone.after;
     final fraction = reached
         ? 1.0
-        : (progress.smokeFree.inSeconds / milestone.after.inSeconds)
-            .clamp(0.0, 1.0);
+        : (progress.smokeFree.inSeconds / milestone.after.inSeconds).clamp(
+            0.0,
+            1.0,
+          );
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -77,12 +88,16 @@ class _MilestoneTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: reached ? AppColors.money(context) : scheme.surfaceContainerHighest,
+                color: reached
+                    ? AppColors.money(context)
+                    : scheme.surfaceContainerHighest,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 reached ? Icons.check_rounded : Icons.lock_clock_outlined,
-                color: reached ? AppColors.onMoney(context) : scheme.onSurfaceVariant,
+                color: reached
+                    ? AppColors.onMoney(context)
+                    : scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(width: 14),
@@ -93,20 +108,29 @@ class _MilestoneTile extends StatelessWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(context.tr(milestone.key),
-                            style: theme.textTheme.titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w800)),
+                        child: Text(
+                          context.tr(milestone.key),
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
                       if (reached)
-                        Text(context.tr('reached'),
-                            style: theme.textTheme.labelMedium
-                                ?.copyWith(color: AppColors.money(context))),
+                        Text(
+                          context.tr('reached'),
+                          style: theme.textTheme.labelMedium?.copyWith(
+                            color: AppColors.money(context),
+                          ),
+                        ),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(context.tr('${milestone.key}Body'),
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                          color: scheme.onSurfaceVariant)),
+                  Text(
+                    context.tr('${milestone.key}Body'),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
+                  ),
                   if (!reached) ...[
                     const SizedBox(height: 10),
                     LinearProgressIndicator(
@@ -117,10 +141,11 @@ class _MilestoneTile extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       context.tr('msProgress', {
-                        'p': formatCount(context, (fraction * 100).floor())
+                        'p': formatCount(context, (fraction * 100).floor()),
                       }),
-                      style: theme.textTheme.bodySmall
-                          ?.copyWith(color: scheme.onSurfaceVariant),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: scheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ],
