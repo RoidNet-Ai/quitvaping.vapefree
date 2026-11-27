@@ -77,12 +77,12 @@ class _MilestoneTile extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: reached ? AppColors.money : scheme.surfaceContainerHighest,
+                color: reached ? AppColors.money(context) : scheme.surfaceContainerHighest,
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 reached ? Icons.check_rounded : Icons.lock_clock_outlined,
-                color: reached ? Colors.white : scheme.onSurfaceVariant,
+                color: reached ? AppColors.onMoney(context) : scheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(width: 14),
@@ -100,7 +100,7 @@ class _MilestoneTile extends StatelessWidget {
                       if (reached)
                         Text(context.tr('reached'),
                             style: theme.textTheme.labelMedium
-                                ?.copyWith(color: AppColors.money)),
+                                ?.copyWith(color: AppColors.money(context))),
                     ],
                   ),
                   const SizedBox(height: 4),

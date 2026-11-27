@@ -268,7 +268,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.lightbulb_rounded, color: AppColors.warm),
+                Icon(Icons.lightbulb_rounded, color: AppColors.warm(context)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -324,7 +324,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
               padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
-                  const Icon(Icons.favorite_rounded, color: AppColors.danger),
+                  Icon(Icons.favorite_rounded, color: AppColors.danger(context)),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -347,7 +347,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.savings_rounded, color: AppColors.money),
+                    Icon(Icons.savings_rounded, color: AppColors.money(context)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -407,8 +407,8 @@ class _CravingPageState extends ConsumerState<CravingPage>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.emoji_events_rounded,
-                  size: 72, color: AppColors.warm),
+              Icon(Icons.emoji_events_rounded,
+                  size: 72, color: AppColors.warm(context)),
               const SizedBox(height: 16),
               Text(context.tr('sosResistedMsg'),
                   textAlign: TextAlign.center,

@@ -119,7 +119,7 @@ class JournalPage extends ConsumerWidget {
           id: c.id,
           at: c.at,
           icon: c.resisted ? Icons.shield_rounded : Icons.cloud_rounded,
-          color: c.resisted ? AppColors.money : AppColors.warm,
+          color: c.resisted ? AppColors.money(context) : AppColors.warm(context),
           title: context.tr('entryCraving', {'trigger': context.tr(c.trigger)}),
           subtitle: [
             context.tr(c.resisted ? 'entryResisted' : 'entrySlipped'),
@@ -144,7 +144,7 @@ class JournalPage extends ConsumerWidget {
           id: s.id,
           at: s.at,
           icon: Icons.replay_rounded,
-          color: AppColors.danger,
+          color: AppColors.danger(context),
           title: context.tr('entrySlip', {
             'time': shortDuration(context, Duration(milliseconds: s.streakMs))
           }),

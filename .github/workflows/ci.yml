@@ -1,9 +1,18 @@
-name: CI (analyze, test, debug-signed build)
+name: CI (analyze, test)
 
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'store/**'
+      - '**.md'
+      - 'test/goldens/**'
+      - '.github/workflows/android_release.yml'
   workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -21,9 +30,3 @@ jobs:
       - run: flutter pub get
       - run: flutter analyze
       - run: flutter test
-      - run: flutter build apk --release --target-platform android-arm64
-      - uses: actions/upload-artifact@v4
-        with:
-          name: quitvaping-ci-apk
-          path: |
-            build/app/outputs/flutter-apk/app-release.apk

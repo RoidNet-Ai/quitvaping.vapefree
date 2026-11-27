@@ -120,7 +120,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             const SizedBox(height: 16),
             _InfoCard(
               icon: Icons.favorite_rounded,
-              color: AppColors.danger,
+              color: AppColors.danger(context),
               title: context.tr('yourReason'),
               body: reason ?? context.tr('addReasonPrompt'),
               big: reason != null,
@@ -128,7 +128,7 @@ class _HomePageState extends ConsumerState<HomePage> {
             const SizedBox(height: 12),
             _InfoCard(
               icon: Icons.lightbulb_rounded,
-              color: AppColors.warm,
+              color: AppColors.warm(context),
               title: context.tr('tipOfDay'),
               body: context.tr(tipKey),
             ),
@@ -311,7 +311,7 @@ class _StatsGrid extends StatelessWidget {
     final cells = [
       _StatCell(
         icon: Icons.savings_rounded,
-        color: AppColors.money,
+        color: AppColors.money(context),
         label: context.tr('moneySaved'),
         value: formatMoney(context, progress.moneySaved, p.currency),
       ),
@@ -323,14 +323,14 @@ class _StatsGrid extends StatelessWidget {
       ),
       _StatCell(
         icon: Icons.science_rounded,
-        color: AppColors.warm,
+        color: AppColors.warm(context),
         label: context.tr('nicotineAvoided'),
         value: context.tr('mgUnit',
             {'n': formatCount(context, progress.nicotineAvoidedMg)}),
       ),
       _StatCell(
         icon: Icons.shield_rounded,
-        color: AppColors.danger,
+        color: AppColors.danger(context),
         label: context.tr('cravingsResisted'),
         value: formatCount(context, resisted),
       ),
@@ -407,8 +407,8 @@ class _NextMilestone extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         child: next == null
             ? Row(children: [
-                const Icon(Icons.emoji_events_rounded,
-                    color: AppColors.warm),
+                Icon(Icons.emoji_events_rounded,
+                    color: AppColors.warm(context)),
                 const SizedBox(width: 12),
                 Expanded(child: Text(context.tr('allMilestonesDone'))),
               ])
