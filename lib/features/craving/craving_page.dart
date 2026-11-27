@@ -195,6 +195,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
     final scheme = theme.colorScheme;
     final app = ref.watch(appProvider);
     final reasons = app.profile.reasons;
+    final saved = Progress(app.profile, ref.read(clockProvider)());
     final min = _remaining ~/ 60;
     final sec = _remaining % 60;
     final tip = tipKeys[(_total - _remaining) ~/ 30 % tipKeys.length];
@@ -208,12 +209,12 @@ class _CravingPageState extends ConsumerState<CravingPage>
         ),
         const SizedBox(height: 16),
         SizedBox(
-          height: 240,
+          height: 300,
           child: AnimatedBuilder(
             animation: _breath,
             builder: (context, _) {
               final t = _breath.value;
-              final size = 120 + 110 * _scale(t);
+              final size = 140 + 140 * _scale(t);
               return Center(
                 child: Container(
                   width: size,
@@ -286,6 +287,36 @@ class _CravingPageState extends ConsumerState<CravingPage>
             ),
           ),
         ),
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              children: [
+                for (var i = 1; i <= 2; i++)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Icon(Icons.check_circle_outline_rounded,
+                            size: 20, color: scheme.primary),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            context.tr(tipKeys[
+                                ((_total - _remaining) ~/ 30 + i * 4) %
+                                    tipKeys.length]),
+                            style: theme.textTheme.bodyMedium,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
         if (reasons.isNotEmpty) ...[
           const SizedBox(height: 12),
           Card(
@@ -307,6 +338,57 @@ class _CravingPageState extends ConsumerState<CravingPage>
             ),
           ),
         ],
+        const SizedBox(height: 12),
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Icon(Icons.savings_rounded, color: AppColors.money),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        context.tr('sosSaved', {
+                          'money': formatMoney(
+                              context, saved.moneySaved, app.profile.currency)
+                        }),
+                        style: theme.textTheme.bodyLarge
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Icon(Icons.shield_rounded, color: scheme.primary),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        context.tr('sosBeaten', {
+                          'n': formatCount(context, app.resistedCount)
+                        }),
+                        style: theme.textTheme.bodyLarge
+                            ?.copyWith(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4),
+          child: Text(context.tr('sosWhy'),
+              style: theme.textTheme.bodyMedium?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                  fontStyle: FontStyle.italic)),
+        ),
         const SizedBox(height: 20),
         OutlinedButton(
           onPressed: _finishCountdown,

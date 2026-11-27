@@ -9,7 +9,7 @@ import 'package:quitvaping/features/craving/craving_page.dart';
 import 'package:quitvaping/features/health/health_page.dart';
 import 'package:quitvaping/features/home/home_page.dart';
 import 'package:quitvaping/features/journal/journal_page.dart';
-import 'package:quitvaping/features/onboarding/onboarding_page.dart';
+import 'package:quitvaping/features/onboarding/profile_editor_page.dart';
 import 'package:quitvaping/features/stats/stats_page.dart';
 
 import 'seed.dart';
@@ -87,7 +87,7 @@ void main() {
       testWidgets('stats $l', (t) => shot(t, 'stats', const StatsPage(), arabic: arabic));
       testWidgets('journal $l', (t) => shot(t, 'journal', const JournalPage(), arabic: arabic));
       testWidgets('onboarding $l',
-          (t) => shot(t, 'onboarding', const OnboardingPage(), arabic: arabic));
+          (t) => shot(t, 'onboarding', const ProfileEditorPage(), arabic: arabic));
     }
   });
 }
