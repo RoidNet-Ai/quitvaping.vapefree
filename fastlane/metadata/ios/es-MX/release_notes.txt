@@ -1,6 +1,6 @@
-Versión 1.0.0
-- Contador en vivo para dejar de vapear y seguimiento vape
-- SOS ansias para ayudarte a dejar de vapear
-- Meta de ahorro, hitos de salud y recordatorios diarios
-- Texto y colores más claros
-- Si te gusta la app, valórala, por favor.
+- Plan de reducción semana a semana para dejar de vapear
+- Registro diario y racha en tu seguimiento
+- 31 lecciones cortas y 4 ejercicios guiados para las ganas
+- Tarjeta de progreso para compartir
+- Aviso amable antes de las horas de más ganas
+- ¿Te gusta la app? ¡Tu valoración nos ayuda!

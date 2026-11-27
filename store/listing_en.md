@@ -8,14 +8,15 @@
 
 **Tags (English):** Health & fitness, Self-help, Activity tracker, Lifestyle, Medical, Meditation, Personal finance
 
-**What's new** (244/500):
+**What's new** (322/500):
 
-🎉 Our First Release
+🚀 What's New
 
-✅ Live quit vaping timer and vape tracker
-⚡ Craving SOS to help you stop vaping
-✨ Money saved and health milestones to stay vape free
-🛠️ Clearer text and colors, easier to read
+✅ Taper plan: cut back week by week toward quitting vaping
+✅ Daily check-in and streak on your vape tracker
+✅ 31 short lessons and 4 guided exercises for cravings
+✨ Shareable progress card and a home screen widget
+⏰ Gentle heads-up before the hours cravings hit
 ⭐ Enjoying the app? Your rating helps us grow!
 
 **Full description** (3993/4000):

@@ -12,12 +12,12 @@
 
 **What's New:**
 
-Sürüm 1.0.0
-- Canlı vape bırakma sayacı ve vape takibi
-- Vapeyi bırakmana yardım eden Kriz SOS
-- Birikim hedefi, sağlık aşamaları ve günlük hatırlatmalar
-- Daha net metin ve renkler
-- Uygulamayı beğendiysen lütfen puanla.
+- Vapeyi bırakmak için hafta hafta azaltma planı
+- Günlük kontrol ve seri
+- 31 kısa ders ve isteklere karşı 4 rehberli egzersiz
+- Paylaşılabilir ilerleme kartı
+- İsteğin geldiği saatlerden önce nazik uyarı
+- Uygulamayı beğendin mi? Puanın büyümemize yardım eder!
 
 **Description** (1324/4000):
 

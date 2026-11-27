@@ -1,6 +1,6 @@
-Version 1.0.0
-- Compteur en direct pour arrêter la vape et suivi vape
-- SOS envie pour t'aider à arrêter de vapoter
-- Objectif d'épargne, étapes de santé et rappels quotidiens
-- Texte et couleurs plus clairs
-- Si tu aimes l'appli, merci de la noter.
+- Plan de réduction semaine après semaine pour arrêter la vape
+- Bilan quotidien et série
+- 31 leçons courtes et 4 exercices guidés contre l'envie
+- Carte de progrès à partager
+- Alerte douce avant les heures à risque
+- Tu aimes l'app ? Ta note nous aide !

@@ -1,6 +1,6 @@
-Version 1.0.0
-- Live quit vaping timer and vape tracker
-- Craving SOS to help you stop vaping
-- Savings goal, health milestones and daily reminders
-- Clearer text and colors
-- Enjoying the app? Please leave a rating.
+- Taper plan: cut back week by week toward quitting vaping
+- Daily check-in and streak on your vape tracker
+- 31 short lessons and 4 guided exercises for cravings
+- Shareable progress card
+- Gentle heads-up before the hours cravings hit
+- Enjoying the app? Your rating helps us grow!
