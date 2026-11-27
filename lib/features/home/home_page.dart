@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/engine.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/models/taper.dart';
+import '../../core/update/app_update_service.dart';
 import '../learn/learn_page.dart' show lessonCount;
 import '../../core/purchases/pro_gate.dart';
 import '../../core/store/app_store.dart';
@@ -27,6 +28,9 @@ class _HomePageState extends ConsumerState<HomePage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) AppUpdateService.instance.checkForUpdates(context);
+    });
     if (ref.read(liveClockProvider)) {
       _ticker = Timer.periodic(const Duration(seconds: 1), (_) {
         if (mounted) setState(() {});

@@ -7,3 +7,9 @@
 -dontwarn com.dexterous.**
 -keep class com.google.gson.** { *; }
 -keep class * extends com.google.gson.reflect.TypeToken
+
+-keep class com.google.firebase.** { *; }
+-dontwarn com.google.firebase.**
+-keep class com.google.android.gms.** { *; }
+-dontwarn com.google.android.gms.**
+-keepattributes SourceFile,LineNumberTable

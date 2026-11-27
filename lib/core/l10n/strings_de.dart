@@ -499,4 +499,8 @@ const Map<String, String> stringsDe = {
   'riskSetTitle': 'Hinweis vor Risikozeiten',
   'riskSetSub':
       'Basiert auf deinen erfassten Cravings. Braucht zuerst einige Einträge.',
+  'updTitle': 'Update verfügbar',
+  'updMsg': 'Version {v} ist mit Verbesserungen verfügbar. Bitte aktualisiere.',
+  'updLater': 'Später',
+  'updNow': 'Jetzt aktualisieren',
 };

@@ -497,4 +497,8 @@ const Map<String, String> stringsFr = {
   'riskChannel': 'Heures à risque',
   'riskSetTitle': 'Alerte avant les heures à risque',
   'riskSetSub': 'Selon les moments où tu notes tes envies. Il faut d\'abord quelques notes.',
+  'updTitle': 'Mise à jour disponible',
+  'updMsg': 'La version {v} est disponible avec des améliorations. Merci de mettre à jour.',
+  'updLater': 'Plus tard',
+  'updNow': 'Mettre à jour',
 };

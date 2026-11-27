@@ -484,3 +484,7 @@ riskBody=Canın genelde bu saatlerde çeker. Su iç, dışarı çık ya da hızl
 riskChannel=Riskli saatler
 riskSetTitle=Riskli saatlerden önce hatırlat
 riskSetSub=İstek kayıtlarına göre belirlenir. Önce birkaç kayıt gerekir.
+updTitle=Güncelleme mevcut
+updMsg={v} sürümü iyileştirmelerle yayında. Lütfen güncelle.
+updLater=Sonra
+updNow=Şimdi güncelle

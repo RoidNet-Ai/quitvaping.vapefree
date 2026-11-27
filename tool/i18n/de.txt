@@ -484,3 +484,7 @@ riskBody=Das Verlangen kommt oft um diese Zeit. Trink Wasser, geh kurz raus oder
 riskChannel=Risikozeiten
 riskSetTitle=Hinweis vor Risikozeiten
 riskSetSub=Basiert auf deinen erfassten Cravings. Braucht zuerst einige Einträge.
+updTitle=Update verfügbar
+updMsg=Version {v} ist mit Verbesserungen verfügbar. Bitte aktualisiere.
+updLater=Später
+updNow=Jetzt aktualisieren

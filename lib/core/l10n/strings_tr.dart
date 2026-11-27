@@ -494,4 +494,8 @@ const Map<String, String> stringsTr = {
   'riskChannel': 'Riskli saatler',
   'riskSetTitle': 'Riskli saatlerden önce hatırlat',
   'riskSetSub': 'İstek kayıtlarına göre belirlenir. Önce birkaç kayıt gerekir.',
+  'updTitle': 'Güncelleme mevcut',
+  'updMsg': '{v} sürümü iyileştirmelerle yayında. Lütfen güncelle.',
+  'updLater': 'Sonra',
+  'updNow': 'Şimdi güncelle',
 };

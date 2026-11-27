@@ -484,3 +484,7 @@ riskBody=Las ganas suelen llegar ahora. Bebe agua, sal un momento o abre un ejer
 riskChannel=Horas de riesgo
 riskSetTitle=Aviso antes de las horas de riesgo
 riskSetSub=Según cuándo registras las ganas. Necesita algunos registros antes.
+updTitle=Actualización disponible
+updMsg=La versión {v} está disponible con mejoras. Actualiza, por favor.
+updLater=Más tarde
+updNow=Actualizar ahora

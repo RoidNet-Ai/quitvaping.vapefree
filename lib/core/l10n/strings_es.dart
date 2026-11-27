@@ -499,4 +499,8 @@ const Map<String, String> stringsEs = {
   'riskSetTitle': 'Aviso antes de las horas de riesgo',
   'riskSetSub':
       'Según cuándo registras las ganas. Necesita algunos registros antes.',
+  'updTitle': 'Actualización disponible',
+  'updMsg': 'La versión {v} está disponible con mejoras. Actualiza, por favor.',
+  'updLater': 'Más tarde',
+  'updNow': 'Actualizar ahora',
 };

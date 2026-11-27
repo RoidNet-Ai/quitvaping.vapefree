@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/ads/ad_banner.dart';
+import 'core/firebase/firebase_init.dart';
 import 'core/purchases/pro.dart';
 import 'core/reminders.dart';
 import 'core/risk.dart';
@@ -16,6 +17,7 @@ import 'core/store/app_store.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await initFirebase();
   final initial = await loadInitialState();
   initAds(); // not awaited: never blocks launch
 
