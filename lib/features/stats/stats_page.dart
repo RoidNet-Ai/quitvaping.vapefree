@@ -137,7 +137,9 @@ class StatsPage extends ConsumerWidget {
               children: [
                 pill(
                   context.tr('bestStreak'),
-                  shortDuration(context, progress.bestStreak),
+                  progress.bestStreak == Duration.zero
+                      ? formatCount(context, 0)
+                      : shortDuration(context, progress.bestStreak),
                   scheme.primary,
                 ),
                 const SizedBox(width: 8),

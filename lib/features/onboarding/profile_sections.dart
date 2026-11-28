@@ -126,8 +126,9 @@ class _HabitSectionState extends State<HabitSection> {
           decoration: InputDecoration(labelText: context.tr('costPerUnit')),
           onChanged: (s) {
             final x = double.tryParse(s.replaceAll(',', '.'));
-            if (x != null && x >= 0)
+            if (x != null && x >= 0) {
               widget.onChanged(v.copyWith(costPerUnit: x));
+            }
           },
         ),
         const SizedBox(height: 16),

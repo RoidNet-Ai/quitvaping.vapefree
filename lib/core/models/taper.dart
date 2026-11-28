@@ -90,8 +90,9 @@ String dayKey(DateTime d) =>
 int checkInStreak(Map<String, bool> checkIns, DateTime now) {
   var day = DateTime(now.year, now.month, now.day);
   if (checkIns[dayKey(day)] == false) return 0;
-  if (checkIns[dayKey(day)] != true)
+  if (checkIns[dayKey(day)] != true) {
     day = day.subtract(const Duration(days: 1));
+  }
   var n = 0;
   while (checkIns[dayKey(day)] == true) {
     n++;

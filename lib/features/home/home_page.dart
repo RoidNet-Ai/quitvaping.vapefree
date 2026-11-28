@@ -236,7 +236,7 @@ class _Hero extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    context.tr(days == 1 ? 'dayVapeFree' : 'daysVapeFree'),
+                    vapeFreeDaysLabel(context, days),
                     style: theme.textTheme.titleSmall?.copyWith(
                       color: scheme.onPrimary.withValues(alpha: 0.9),
                     ),

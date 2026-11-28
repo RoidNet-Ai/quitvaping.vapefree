@@ -3,8 +3,10 @@ import 'package:quitvaping/core/models/models.dart';
 import 'package:quitvaping/core/store/app_store.dart';
 import 'package:quitvaping/features/home/home_page.dart';
 import 'package:quitvaping/features/settings/settings_page.dart';
+import 'package:quitvaping/features/stats/stats_page.dart';
 import 'package:quitvaping/features/support/support_page.dart';
 
+import 'seed.dart';
 import 'widget_test.dart' show wrap, tall;
 
 void main() {
@@ -51,5 +53,36 @@ void main() {
     await tester.pumpWidget(wrap(const SettingsPage(), arabic: true));
     await tester.pumpAndSettle();
     expect(find.text('تذكير يومي'), findsOneWidget);
+  });
+
+  testWidgets('home uses Arabic plural for 11+ days (AR)', (tester) async {
+    await tall(tester);
+    await tester.pumpWidget(wrap(const HomePage(), arabic: true));
+    await tester.pumpAndSettle();
+    // Seed user is 12 days in: singular with tanwin, not the bare plural.
+    expect(find.text('يومًا بلا تدخين إلكتروني'), findsOneWidget);
+  });
+
+  testWidgets('stats shows a zero best streak for a fresh user', (tester) async {
+    await tall(tester);
+    await tester.pumpWidget(
+      wrap(
+        const StatsPage(),
+        overrides: [
+          initialStateProvider.overrideWithValue(
+            AppState(
+              onboardingDone: true,
+              profile: Profile(quitAtMs: seedNow.millisecondsSinceEpoch),
+            ),
+          ),
+          clockProvider.overrideWithValue(() => seedNow),
+          liveClockProvider.overrideWithValue(false),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    // A zero streak must not render as "1m" from the duration formatter.
+    expect(find.text('0'), findsWidgets);
+    expect(find.text('1m'), findsNothing);
   });
 }

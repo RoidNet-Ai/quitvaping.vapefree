@@ -23,6 +23,18 @@ String formatCount(BuildContext context, num value) {
 
 String two(int n) => n.toString().padLeft(2, '0');
 
+/// Label under the vape-free day count. Arabic has four plural forms;
+/// other locales only distinguish one from many.
+String vapeFreeDaysLabel(BuildContext context, int days) {
+  if (context.isArabic) {
+    if (days == 1) return context.tr('dayVapeFreeOne');
+    if (days == 2) return context.tr('dayVapeFreeTwo');
+    if (days >= 11) return context.tr('daysVapeFreeMany');
+    return context.tr('daysVapeFreeFew');
+  }
+  return context.tr(days == 1 ? 'dayVapeFree' : 'daysVapeFree');
+}
+
 /// Compact duration such as `3d 4h` or `12m`.
 String shortDuration(BuildContext context, Duration d) {
   String t(String k, int n) => context.tr(k, {'n': formatCount(context, n)});
