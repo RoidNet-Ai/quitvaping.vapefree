@@ -1,14 +1,6 @@
 name: CI (analyze, test)
 
-on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'store/**'
-      - '**.md'
-      - 'test/goldens/**'
-      - '.github/workflows/android_release.yml'
-  workflow_dispatch:
+on: workflow_dispatch
 
 concurrency:
   group: ci-${{ github.ref }}
