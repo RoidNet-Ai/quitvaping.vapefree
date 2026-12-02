@@ -35,7 +35,7 @@ Prefer to cut down first? Pick a taper plan that lowers your weekly limit until 
 
 🔒 Private and Made for You
 
-Your data stays on your phone and no account is needed to begin. Choose English, Arabic, Turkish, Spanish, German or French, with full right-to-left layout for Arabic, light or dark theme, and daily reminders you can set to suit your day.
+Your data stays on your phone and no account is needed to begin. The app sends anonymous usage and crash reports (Firebase) so bugs can be fixed; see the privacy policy for details. Choose English, Arabic, Turkish, Spanish, German or French, with full right-to-left layout for Arabic, light or dark theme, and daily reminders you can set to suit your day.
 
 💡 Why a Tracker Helps You Stop Vaping
 

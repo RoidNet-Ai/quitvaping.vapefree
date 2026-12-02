@@ -40,7 +40,7 @@ Dampfen geht schnell ins Geld. Gib ein, was du für Einweg-Vapes, Pods oder Liqu
 
 🔒 Privat und Auf Dich Zugeschnitten
 
-Deine Daten zum Rauchstopp bleiben auf deinem Handy. Zum Start brauchst du kein Konto. Wähle zwischen Deutsch, Englisch, Arabisch, Türkisch, Spanisch und Französisch, mit hellem oder dunklem Design und sanften Erinnerungen.
+Deine Daten zum Rauchstopp bleiben auf deinem Handy. Die App sendet anonyme Nutzungs- und Absturzberichte (Firebase), damit Fehler behoben werden können; Details stehen in der Datenschutzerklärung. Zum Start brauchst du kein Konto. Wähle zwischen Deutsch, Englisch, Arabisch, Türkisch, Spanisch und Französisch, mit hellem oder dunklem Design und sanften Erinnerungen.
 
 ✅ Sechs Sprachen, Arabisch mit voller Rechts-nach-links-Unterstützung
 ✅ Tägliche Erinnerung, Sparziel und Infos zu Beratungstelefonen

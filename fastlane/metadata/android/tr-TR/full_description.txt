@@ -40,7 +40,7 @@ Vape hızla pahalıya gelir. Tek kullanımlık, pod ya da likit için ne harcad�
 
 🔒 Gizli ve Sana Göre
 
-Vape bırakma verilerin telefonunda kalır. Başlamak için hesap gerekmez. Türkçe, İngilizce, Arapça, İspanyolca, Almanca ve Fransızca arasından seç; açık ya da koyu tema ve nazik hatırlatmalar kullan.
+Vape bırakma verilerin telefonunda kalır. Uygulama, hataların düzeltilmesine yardımcı olmak için anonim kullanım ve çökme raporları (Firebase) gönderir; ayrıntılar için gizlilik politikasına bak. Başlamak için hesap gerekmez. Türkçe, İngilizce, Arapça, İspanyolca, Almanca ve Fransızca arasından seç; açık ya da koyu tema ve nazik hatırlatmalar kullan.
 
 ✅ Altı dil, Arapça için tam sağdan sola desteği
 ✅ Günlük hatırlatma, birikim hedefi ve yardım hattı bilgileri

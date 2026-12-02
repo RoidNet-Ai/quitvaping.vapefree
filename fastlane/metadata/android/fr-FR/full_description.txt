@@ -40,7 +40,7 @@ Vapoter coûte vite cher. Indique ce que tu dépenses en jetables, pods ou e-liq
 
 🔒 Privée et Faite pour Toi
 
-Tes données pour arrêter la vape restent sur ton téléphone. Aucun compte n'est nécessaire pour commencer. Choisis entre français, anglais, arabe, turc, espagnol et allemand, avec thème clair ou sombre et rappels discrets.
+Tes données pour arrêter la vape restent sur ton téléphone. L'application envoie des rapports d'utilisation et de plantage anonymes (Firebase) pour corriger les bugs ; consulte la politique de confidentialité pour plus de détails. Aucun compte n'est nécessaire pour commencer. Choisis entre français, anglais, arabe, turc, espagnol et allemand, avec thème clair ou sombre et rappels discrets.
 
 ✅ Six langues, avec prise en charge complète de la droite vers la gauche pour l'arabe
 ✅ Rappel quotidien, objectif d'épargne et infos sur les lignes d'aide

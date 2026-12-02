@@ -40,7 +40,7 @@ Vapear sale caro. Indica lo que gastas en desechables, pods o e-líquido, elige 
 
 🔒 Privada y Hecha para Ti
 
-Tus datos para dejar de vapear se quedan en tu teléfono. No necesitas cuenta para empezar. Elige entre español, inglés, árabe, turco, alemán y francés, con tema claro u oscuro y recordatorios amables.
+Tus datos para dejar de vapear se quedan en tu teléfono. La app envía informes anónimos de uso y errores (Firebase) para corregir fallos; consulta la política de privacidad para más detalles. No necesitas cuenta para empezar. Elige entre español, inglés, árabe, turco, alemán y francés, con tema claro u oscuro y recordatorios amables.
 
 ✅ Seis idiomas, con soporte completo de derecha a izquierda para árabe
 ✅ Recordatorio diario, meta de ahorro y datos de líneas de ayuda
