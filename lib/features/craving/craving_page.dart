@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/review_prompt.dart';
 import '../../core/engine.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/purchases/pro.dart';
@@ -96,6 +97,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
         );
     if (resisted) {
       setState(() => _resisted = true);
+      maybeAskForReview();
     } else {
       context.pop();
     }

@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:in_app_review/in_app_review.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
 import 'core/ads/ad_banner.dart';
@@ -20,21 +18,6 @@ Future<void> main() async {
   await initFirebase();
   final initial = await loadInitialState();
   initAds(); // not awaited: never blocks launch
-
-  // Smart review prompt: 3rd open, 3 s after launch.
-  try {
-    final prefs = await SharedPreferences.getInstance();
-    final opens = (prefs.getInt('open_count') ?? 0) + 1;
-    await prefs.setInt('open_count', opens);
-    if (opens == 3) {
-      Future.delayed(const Duration(seconds: 3), () async {
-        final r = InAppReview.instance;
-        if (await r.isAvailable()) await r.requestReview();
-      });
-    }
-  } catch (e) {
-    debugPrint('Review prompt skipped: $e');
-  }
 
   final reminders = LocalReminderService();
   // Re-arm the next two weeks of reminders on every launch.
