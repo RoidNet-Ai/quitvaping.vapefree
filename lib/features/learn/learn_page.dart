@@ -29,6 +29,13 @@ final unlockedLessonsProvider = NotifierProvider<UnlockedLessons, Set<int>>(
   UnlockedLessons.new,
 );
 
+/// True when the current language ships the deeper text for lesson [i].
+bool _hasDeep(BuildContext context, int i) {
+  final code = Localizations.localeOf(context).languageCode;
+  final text = Strings.table[code]?[lessonKey(i, 'X')];
+  return text != null && text.isNotEmpty;
+}
+
 Future<void> _offerLesson(BuildContext context, WidgetRef ref, int i) async {
   final choice = await showDialog<String>(
     context: context,
@@ -132,6 +139,20 @@ class LearnPage extends ConsumerWidget {
                             context.tr(lessonKey(i, 'B')),
                             style: theme.textTheme.bodyLarge,
                           ),
+                          if (_hasDeep(context, i)) ...[
+                            const SizedBox(height: 12),
+                            Text(
+                              context.tr(lessonKey(i, 'X')),
+                              style: theme.textTheme.bodyLarge,
+                            ),
+                            const SizedBox(height: 12),
+                            Text(
+                              context.tr(lessonKey(i, 'S')),
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: theme.colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                   Padding(
