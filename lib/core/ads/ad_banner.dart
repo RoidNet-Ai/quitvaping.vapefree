@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../config/ad_config.dart';
 import '../firebase/firebase_init.dart';
 import '../purchases/pro.dart';
+import 'fullscreen_ads.dart';
 
 /// True when ads must be non-personalized: on iOS the user declined (or
 /// cannot grant) App Tracking Transparency.
@@ -25,6 +26,9 @@ Future<void> _askTracking() async {
   }
   _nonPersonalized = status != TrackingStatus.authorized;
 }
+
+/// Set from main: true while Pro or the remove-ads purchase is active.
+bool Function() adsSuppressed = () => false;
 
 /// Initialises the Mobile Ads SDK. Safe to call when ads are disabled.
 Future<void> initAds() async {
@@ -53,6 +57,23 @@ Future<void> initAds() async {
       ),
     );
     await MobileAds.instance.initialize();
+    FullScreenAds.instance.start(
+      interstitialId: !kReleaseMode
+          ? (defaultTargetPlatform == TargetPlatform.iOS
+                ? 'ca-app-pub-3940256099942544/4411468910'
+                : 'ca-app-pub-3940256099942544/1033173712')
+          : (defaultTargetPlatform == TargetPlatform.iOS
+                ? AdConfig.interstitialIos
+                : AdConfig.interstitialAndroid),
+      appOpenId: !kReleaseMode
+          ? (defaultTargetPlatform == TargetPlatform.iOS
+                ? 'ca-app-pub-3940256099942544/5575463023'
+                : 'ca-app-pub-3940256099942544/9257395921')
+          : (defaultTargetPlatform == TargetPlatform.iOS
+                ? AdConfig.appOpenIos
+                : AdConfig.appOpenAndroid),
+      isPro: () => adsSuppressed(),
+    );
   } catch (e) {
     debugPrint('Ads init skipped: $e');
   }

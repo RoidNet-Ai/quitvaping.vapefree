@@ -44,6 +44,8 @@ Future<void> main() async {
       widgetSyncProvider.overrideWithValue(const HomeWidgetSync()),
     ],
   );
+  adsSuppressed = () =>
+      container.read(proProvider) || container.read(noAdsProvider);
   // Billing first: ads are only requested while the user is not Pro.
   unawaited(
     container

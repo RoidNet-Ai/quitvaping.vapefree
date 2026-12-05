@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../../core/ads/fullscreen_ads.dart';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -100,6 +102,7 @@ class _CravingPageState extends ConsumerState<CravingPage>
       maybeAskForReview();
     } else {
       context.pop();
+      FullScreenAds.instance.maybeShowInterstitial();
     }
   }
 
@@ -485,7 +488,11 @@ class _CravingPageState extends ConsumerState<CravingPage>
                       app.resistedCount >= 1 &&
                       !app.paywallShown.containsKey('craving');
                   context.pop();
-                  if (show) context.push('/paywall?t=craving');
+                  if (show) {
+                    context.push('/paywall?t=craving');
+                  } else {
+                    FullScreenAds.instance.maybeShowInterstitial();
+                  }
                 },
                 child: Text(context.tr('close')),
               ),
