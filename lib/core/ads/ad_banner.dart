@@ -72,6 +72,13 @@ Future<void> initAds() async {
           : (defaultTargetPlatform == TargetPlatform.iOS
                 ? AdConfig.appOpenIos
                 : AdConfig.appOpenAndroid),
+      rewardedId: !kReleaseMode
+          ? (defaultTargetPlatform == TargetPlatform.iOS
+                ? 'ca-app-pub-3940256099942544/1712485313'
+                : 'ca-app-pub-3940256099942544/5224354917')
+          : (defaultTargetPlatform == TargetPlatform.iOS
+                ? AdConfig.rewardedIos
+                : AdConfig.rewardedAndroid),
       isPro: () => adsSuppressed(),
     );
   } catch (e) {

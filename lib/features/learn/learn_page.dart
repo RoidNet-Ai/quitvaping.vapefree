@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ads/fullscreen_ads.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/purchases/pro.dart';
 
@@ -17,12 +18,62 @@ const exerciseSteps = [5, 5, 4, 4];
 String lessonKey(int i, String part) =>
     'lsn${(i + 1).toString().padLeft(2, '0')}$part';
 
+/// Lessons unlocked for this session by watching a rewarded ad.
+class UnlockedLessons extends Notifier<Set<int>> {
+  @override
+  Set<int> build() => {};
+  void add(int i) => state = {...state, i};
+}
+
+final unlockedLessonsProvider = NotifierProvider<UnlockedLessons, Set<int>>(
+  UnlockedLessons.new,
+);
+
+Future<void> _offerLesson(BuildContext context, WidgetRef ref, int i) async {
+  final choice = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: Text(ctx.tr('rewardedLessonTitle')),
+      content: Text(ctx.tr('rewardedLessonBody')),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx),
+          child: Text(ctx.tr('cancel')),
+        ),
+        if (FullScreenAds.instance.rewardedReady)
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, 'ad'),
+            child: Text(ctx.tr('rewardedWatch')),
+          ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, 'pro'),
+          child: Text(ctx.tr('lockCta')),
+        ),
+      ],
+    ),
+  );
+  if (choice == null || !context.mounted) return;
+  if (choice == 'pro') {
+    context.push('/paywall?t=lock');
+    return;
+  }
+  final earned = await FullScreenAds.instance.showRewarded();
+  if (earned) {
+    ref.read(unlockedLessonsProvider.notifier).add(i);
+  } else if (context.mounted) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(context.tr('rewardedUnavailable'))));
+  }
+}
+
 class LearnPage extends ConsumerWidget {
   const LearnPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final locked = ref.watch(lockedProvider);
+    final unlocked = ref.watch(unlockedLessonsProvider);
     final theme = Theme.of(context);
     return DefaultTabController(
       length: 2,
@@ -43,14 +94,14 @@ class LearnPage extends ConsumerWidget {
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
                 children: [
                   for (var i = 0; i < lessonCount; i++)
-                    if (locked && i >= freeLessons)
+                    if (locked && i >= freeLessons && !unlocked.contains(i))
                       ListTile(
                         leading: const Icon(Icons.lock_outline_rounded),
                         title: Text(context.tr(lessonKey(i, 'T'))),
                         subtitle: Text(
                           context.tr('lessonNum', {'n': '${i + 1}'}),
                         ),
-                        onTap: () => context.push('/paywall?t=lock'),
+                        onTap: () => _offerLesson(context, ref, i),
                       )
                     else
                       ExpansionTile(
