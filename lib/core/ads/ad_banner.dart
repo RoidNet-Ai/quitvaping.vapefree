@@ -15,6 +15,9 @@ import 'fullscreen_ads.dart';
 /// cannot grant) App Tracking Transparency.
 bool _nonPersonalized = false;
 
+/// True when ad requests must be non-personalized (iOS ATT declined).
+bool get adsNonPersonalized => _nonPersonalized;
+
 /// iOS only: asks for tracking permission before the ads SDK starts.
 Future<void> _askTracking() async {
   if (defaultTargetPlatform != TargetPlatform.iOS) return;

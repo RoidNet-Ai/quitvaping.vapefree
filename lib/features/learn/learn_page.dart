@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/ads/ad_native.dart';
+
 import '../../core/ads/fullscreen_ads.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/purchases/pro.dart';
@@ -110,7 +112,7 @@ class LearnPage extends ConsumerWidget {
               ListView(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
                 children: [
-                  for (var i = 0; i < lessonCount; i++)
+                  for (var i = 0; i < lessonCount; i++) ...[
                     if (locked && i >= freeLessons && !unlocked.contains(i))
                       ListTile(
                         leading: const Icon(Icons.lock_outline_rounded),
@@ -172,6 +174,8 @@ class LearnPage extends ConsumerWidget {
                           ],
                         ],
                       ),
+                    if (i == 2) const NativeLessonAd(),
+                  ],
                   Padding(
                     padding: const EdgeInsets.all(16),
                     child: Text(

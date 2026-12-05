@@ -37,12 +37,23 @@ class AdConfig {
   static const String _testBannerAndroid =
       'ca-app-pub-3940256099942544/6300978111';
   static const String _testBannerIos = 'ca-app-pub-3940256099942544/2934735716';
+  static const String _testNativeAndroid =
+      'ca-app-pub-3940256099942544/2247696110';
+  static const String _testNativeIos =
+      'ca-app-pub-3940256099942544/3986624511';
 
   static String get bannerUnitId {
     if (!kReleaseMode) {
       return Platform.isIOS ? _testBannerIos : _testBannerAndroid;
     }
     return Platform.isIOS ? bannerIos : bannerAndroid;
+  }
+
+  static String get nativeUnitId {
+    if (!kReleaseMode) {
+      return Platform.isIOS ? _testNativeIos : _testNativeAndroid;
+    }
+    return Platform.isIOS ? nativeIos : nativeAndroid;
   }
 
   static const bool tagForChildDirectedTreatment = false;
