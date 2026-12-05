@@ -69,6 +69,16 @@ class AdBanner extends ConsumerStatefulWidget {
 class _AdBannerState extends ConsumerState<AdBanner> {
   BannerAd? _ad;
   int? _width;
+  // Retry a failed banner: 30 s, 60 s, then every 5 min, five retries max.
+  static const _backoff = [
+    Duration(seconds: 30),
+    Duration(seconds: 60),
+    Duration(minutes: 5),
+    Duration(minutes: 5),
+    Duration(minutes: 5),
+  ];
+  int _attempts = 0;
+  Timer? _retryTimer;
 
   Future<void> _load(int width) async {
     _width = width;
@@ -80,9 +90,18 @@ class _AdBannerState extends ConsumerState<AdBanner> {
       request: AdRequest(nonPersonalizedAds: _nonPersonalized),
       listener: BannerAdListener(
         onAdLoaded: (_) => mounted ? setState(() {}) : null,
-        onAdFailedToLoad: (ad, _) {
+        onAdFailedToLoad: (ad, error) {
+          debugPrint('Banner failed ({error.code}): {error.message}');
           ad.dispose();
           if (mounted) setState(() => _ad = null);
+          if (mounted && _attempts < _backoff.length) {
+            _retryTimer?.cancel();
+            _retryTimer = Timer(_backoff[_attempts++], () {
+              if (!mounted) return;
+              final w = _width;
+              if (w != null) _load(w);
+            });
+          }
         },
       ),
     );
@@ -92,6 +111,7 @@ class _AdBannerState extends ConsumerState<AdBanner> {
 
   @override
   void dispose() {
+    _retryTimer?.cancel();
     _ad?.dispose();
     super.dispose();
   }

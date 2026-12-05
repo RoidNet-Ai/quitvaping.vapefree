@@ -88,6 +88,7 @@ class NoopPurchaseService implements PurchaseService {
     onPro(false);
     onNoAds?.call(false);
   }
+
   @override
   Future<List<Plan>> plans({String? offeringId}) async => const [];
   @override

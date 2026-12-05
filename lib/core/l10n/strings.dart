@@ -894,7 +894,8 @@ class Strings {
       'pwPerYear': '{price} سنويًا',
       'pwOnce': '{price} مرة واحدة',
       'pwRemoveAds': 'إزالة الإعلانات',
-      'pwRemoveAdsLine': 'عملية شراء لمرة واحدة تزيل الإعلانات المصغرة. لا تشمل ميزات برو.',
+      'pwRemoveAdsLine':
+          'عملية شراء لمرة واحدة تزيل الإعلانات المصغرة. لا تشمل ميزات برو.',
       'pwYearEquiv': 'بـ {price} فقط في الأسبوع',
       'pwSave': 'وفّر {pct}%',
       'pwPopular': 'الأكثر اختيارًا',
