@@ -8,10 +8,8 @@ import 'package:flutter/foundation.dart';
 /// adding a format later is a code change in one place.
 class AdConfig {
   /// Off on web and under `flutter test`, where the SDK is unavailable.
-  static final bool adsEnabled =
-      !kIsWeb &&
-      (Platform.isAndroid || Platform.isIOS) &&
-      !Platform.environment.containsKey('FLUTTER_TEST');
+  // OFF until the owner confirms his own AdMob IDs (then restore the platform check).
+  static const bool adsEnabled = false;
 
   // App ids live in AndroidManifest.xml and Info.plist (SDK requirement).
   static const String admobAppIdAndroid =
