@@ -23,6 +23,37 @@ String formatCount(BuildContext context, num value) {
 
 String two(int n) => n.toString().padLeft(2, '0');
 
+/// Converts Arabic-Indic (0660-0669) and Persian (06F0-06F9) digits to
+/// Latin and treats a comma or the Arabic decimal mark as the decimal
+/// separator, so numeric parsing works in every locale.
+String normalizeNumeric(String s) {
+  final b = StringBuffer();
+  for (final ch in s.codeUnits) {
+    if (ch >= 0x0660 && ch <= 0x0669) {
+      b.writeCharCode(ch - 0x0660 + 0x30);
+    } else if (ch >= 0x06F0 && ch <= 0x06F9) {
+      b.writeCharCode(ch - 0x06F0 + 0x30);
+    } else if (ch == 0x2C || ch == 0x066B) {
+      b.write('.');
+    } else {
+      b.writeCharCode(ch);
+    }
+  }
+  return b.toString();
+}
+
+/// Check-in streak label. Arabic has four plural forms; other locales
+/// only distinguish one from many.
+String checkInStreakLabel(BuildContext context, int n) {
+  if (context.isArabic) {
+    if (n == 1) return context.tr('ciStreakOne');
+    if (n == 2) return context.tr('ciStreakTwo');
+    if (n >= 11) return context.tr('ciStreakMany', {'n': '$n'});
+    return context.tr('ciStreakFew', {'n': '$n'});
+  }
+  return context.tr(n == 1 ? 'ciStreakOne' : 'ciStreak', {'n': '$n'});
+}
+
 /// Label under the vape-free day count. Arabic has four plural forms;
 /// other locales only distinguish one from many.
 String vapeFreeDaysLabel(BuildContext context, int days) {

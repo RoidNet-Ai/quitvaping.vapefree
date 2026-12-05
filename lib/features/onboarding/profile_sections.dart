@@ -125,8 +125,8 @@ class _HabitSectionState extends State<HabitSection> {
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           decoration: InputDecoration(labelText: context.tr('costPerUnit')),
           onChanged: (s) {
-            final x = double.tryParse(s.replaceAll(',', '.'));
-            if (x != null && x >= 0) {
+            final x = double.tryParse(normalizeNumeric(s));
+            if (x != null && x >= 0 && x <= 1000000) {
               widget.onChanged(v.copyWith(costPerUnit: x));
             }
           },
@@ -159,8 +159,8 @@ class _HabitSectionState extends State<HabitSection> {
                 labelText: context.tr('puffsPerUnit'),
               ),
               onChanged: (s) {
-                final x = int.tryParse(s);
-                if (x != null && x >= 0) {
+                final x = int.tryParse(normalizeNumeric(s));
+                if (x != null && x >= 0 && x <= 100000) {
                   widget.onChanged(v.copyWith(puffsPerUnit: x));
                 }
               },
@@ -173,8 +173,8 @@ class _HabitSectionState extends State<HabitSection> {
                 labelText: context.tr('nicotinePerUnit'),
               ),
               onChanged: (s) {
-                final x = int.tryParse(s);
-                if (x != null && x >= 0) {
+                final x = int.tryParse(normalizeNumeric(s));
+                if (x != null && x >= 0 && x <= 1000) {
                   widget.onChanged(v.copyWith(nicotineMgPerUnit: x));
                 }
               },

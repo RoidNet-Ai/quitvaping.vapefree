@@ -639,13 +639,23 @@ class _GoalCard extends ConsumerWidget {
             const SizedBox(height: 12),
             TextField(
               controller: amount,
-              keyboardType: TextInputType.number,
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: InputDecoration(labelText: ctx.tr('goalAmount')),
             ),
             const SizedBox(height: 16),
             FilledButton(
               onPressed: () {
-                final a = double.tryParse(amount.text.trim()) ?? 0;
+                final raw = amount.text.trim();
+                final parsed = double.tryParse(normalizeNumeric(raw));
+                if (raw.isNotEmpty && (parsed == null || parsed < 0)) {
+                  ScaffoldMessenger.of(ctx).showSnackBar(
+                    SnackBar(content: Text(ctx.tr('invalidNumber'))),
+                  );
+                  return;
+                }
+                final a = (parsed ?? 0).clamp(0.0, 100000000.0);
                 ctrl.updateProfile(
                   ref
                       .read(appProvider)
@@ -778,7 +788,7 @@ class _CheckInCard extends ConsumerWidget {
                 ),
                 if (streak > 1)
                   Text(
-                    context.tr('ciStreak', {'n': '$streak'}),
+                    checkInStreakLabel(context, streak),
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: theme.colorScheme.primary,
                     ),

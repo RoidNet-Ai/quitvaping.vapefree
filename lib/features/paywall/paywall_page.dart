@@ -83,9 +83,11 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
         }
         if (plan.trialDays > 0) {
           final code = ref.read(appProvider).localeCode;
-          ref
-              .read(reminderServiceProvider)
-              .scheduleTrialEnd(
+          final reminders = ref.read(reminderServiceProvider);
+          // Android 13+: the promised trial reminder needs permission first.
+          await reminders.requestPermission();
+          if (!mounted) return;
+          reminders.scheduleTrialEnd(
                 langCode: code == 'system'
                     ? Localizations.localeOf(context).languageCode
                     : code,
