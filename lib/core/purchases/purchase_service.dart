@@ -86,9 +86,18 @@ class NoopPurchaseService implements PurchaseService {
 class RevenueCatService implements PurchaseService {
   RevenueCatService({String? androidKey, String? iosKey})
     : _key = defaultTargetPlatform == TargetPlatform.iOS
-          ? (iosKey ?? const String.fromEnvironment('REVENUECAT_IOS_KEY'))
-          : (androidKey ??
-                const String.fromEnvironment('REVENUECAT_ANDROID_KEY'));
+          ? (iosKey ?? _envIos)
+          : (androidKey ?? _envAndroid);
+
+  // Both define names are accepted: RC_ANDROID_KEY / RC_IOS_KEY (repo secrets)
+  // and the older REVENUECAT_ANDROID_KEY / REVENUECAT_IOS_KEY.
+  static const String _envAndroid =
+      String.fromEnvironment('RC_ANDROID_KEY') != ''
+      ? String.fromEnvironment('RC_ANDROID_KEY')
+      : String.fromEnvironment('REVENUECAT_ANDROID_KEY');
+  static const String _envIos = String.fromEnvironment('RC_IOS_KEY') != ''
+      ? String.fromEnvironment('RC_IOS_KEY')
+      : String.fromEnvironment('REVENUECAT_IOS_KEY');
 
   final String _key;
   bool _started = false;
