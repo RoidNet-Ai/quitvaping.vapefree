@@ -33,9 +33,16 @@ Future<void> _askTracking() async {
 /// Set from main: true while Pro or the remove-ads purchase is active.
 bool Function() adsSuppressed = () => false;
 
+/// Completes when [initAds] has finished the consent flow and SDK setup (or
+/// skipped it). Ad widgets await this so nothing loads before consent.
+final Completer<void> adsReady = Completer<void>();
+
 /// Initialises the Mobile Ads SDK. Safe to call when ads are disabled.
 Future<void> initAds() async {
-  if (!AdConfig.adsEnabled) return;
+  if (!AdConfig.adsEnabled) {
+    if (!adsReady.isCompleted) adsReady.complete();
+    return;
+  }
   try {
     // Ask for consent (UMP) first. Ads start only after this completes.
     final done = Completer<void>();
@@ -48,7 +55,10 @@ Future<void> initAds() async {
       (_) => done.complete(),
     );
     await done.future.timeout(const Duration(seconds: 20), onTimeout: () {});
-    if (!await ConsentInformation.instance.canRequestAds()) return;
+    if (!await ConsentInformation.instance.canRequestAds()) {
+      if (!adsReady.isCompleted) adsReady.complete();
+      return;
+    }
     await enableTelemetry();
     await _askTracking();
     await MobileAds.instance.updateRequestConfiguration(
@@ -86,6 +96,8 @@ Future<void> initAds() async {
     );
   } catch (e) {
     debugPrint('Ads init skipped: $e');
+  } finally {
+    if (!adsReady.isCompleted) adsReady.complete();
   }
 }
 

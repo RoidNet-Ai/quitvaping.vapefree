@@ -76,6 +76,10 @@ Future<void> _offerLesson(BuildContext context, WidgetRef ref, int i) async {
   }
 }
 
+/// When each lesson tile was expanded, so an interstitial shows only after
+/// someone actually read it (open for more than 20 seconds).
+final _lessonOpenedAt = <int, DateTime>{};
+
 class LearnPage extends ConsumerWidget {
   const LearnPage({super.key});
 
@@ -147,9 +151,17 @@ class LearnPage extends ConsumerWidget {
                         ),
                         expandedCrossAxisAlignment: CrossAxisAlignment.start,
                         // Neutral moment for an interstitial: the reader just
-                        // finished a lesson and closed it (gap rules apply).
+                        // finished a lesson and closed it. Fire only after a
+                        // real read (>20s open), not on a quick tap-through.
                         onExpansionChanged: (expanded) {
-                          if (!expanded) {
+                          if (expanded) {
+                            _lessonOpenedAt[i] = DateTime.now();
+                            return;
+                          }
+                          final openedAt = _lessonOpenedAt.remove(i);
+                          if (openedAt != null &&
+                              DateTime.now().difference(openedAt) >
+                                  const Duration(seconds: 20)) {
                             FullScreenAds.instance.maybeShowInterstitial();
                           }
                         },

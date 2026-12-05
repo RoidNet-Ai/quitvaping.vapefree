@@ -25,6 +25,22 @@ class _NativeLessonAdState extends ConsumerState<NativeLessonAd> {
   void initState() {
     super.initState();
     if (!AdConfig.adsEnabled) return;
+    _loadAfterConsent();
+  }
+
+  /// Load only after the UMP consent flow has run and ads are allowed,
+  /// mirroring the banner's guard in initAds.
+  Future<void> _loadAfterConsent() async {
+    try {
+      await adsReady.future.timeout(
+        const Duration(seconds: 25),
+        onTimeout: () {},
+      );
+      if (!await ConsentInformation.instance.canRequestAds()) return;
+    } catch (_) {
+      return;
+    }
+    if (!mounted) return;
     final ad = NativeAd(
       adUnitId: AdConfig.nativeUnitId,
       request: AdRequest(nonPersonalizedAds: adsNonPersonalized),
@@ -62,6 +78,7 @@ class _NativeLessonAdState extends ConsumerState<NativeLessonAd> {
     }
     final ad = _ad;
     if (ad == null || !_loaded) return const SizedBox.shrink();
-    return SizedBox(height: 96, width: double.infinity, child: AdWidget(ad: ad));
+    // Small template can clip at 96; 120 gives it enough room.
+    return SizedBox(height: 120, width: double.infinity, child: AdWidget(ad: ad));
   }
 }
