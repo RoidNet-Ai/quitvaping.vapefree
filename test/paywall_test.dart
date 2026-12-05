@@ -20,7 +20,10 @@ class FakePurchaseService implements PurchaseService {
   @override
   bool get configured => isConfigured;
   @override
-  Future<void> init(void Function(bool pro) onPro) async => onPro(false);
+  Future<void> init(
+    void Function(bool pro) onPro, {
+    void Function(bool noAds)? onNoAds,
+  }) async => onPro(false);
   @override
   Future<List<Plan>> plans({String? offeringId}) async => const [
     Plan(kind: PlanKind.weekly, id: 'w', price: 2.99, priceString: r'$2.99'),

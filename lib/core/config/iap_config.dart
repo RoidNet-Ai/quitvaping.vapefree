@@ -1,16 +1,17 @@
-/// Subscription placeholders for a future RevenueCat integration.
-///
-/// Payments are intentionally NOT wired: no SDK, no keys, no entitlements
-/// checks. The premium page reads product ids from here so wiring later is a
-/// one-file change.
+/// Store product ids (Play Console / RevenueCat). Prices are never stored in
+/// code: the paywall reads them from the store through RevenueCat.
 class IAPConfig {
-  static const String monthlyId = 'quitvaping.monthly';
-  static const String yearlyId = 'quitvaping.yearly';
+  static const String monthlyId = 'com.roidnet.quitvaping.pro_monthly';
+  static const String yearlyId = 'com.roidnet.quitvaping.pro_yearly';
+  static const String lifetimeId = 'com.roidnet.quitvaping.pro_lifetime';
+  static const String removeAdsId = 'com.roidnet.quitvaping.remove_ads';
 
-  static const Set<String> allProductIds = {monthlyId, yearlyId};
+  static const Set<String> allProductIds = {
+    monthlyId,
+    yearlyId,
+    lifetimeId,
+    removeAdsId,
+  };
 
   static const String premiumStatusKey = 'is_premium';
-
-  /// Until payments are wired by the owner, every feature is free.
-  static const bool paymentsEnabled = false;
 }

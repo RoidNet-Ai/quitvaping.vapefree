@@ -323,6 +323,8 @@ const Map<String, String> stringsFr = {
   'pwPerMonth': '{price} par mois',
   'pwPerYear': '{price} par an',
   'pwOnce': '{price} en une fois',
+  'pwRemoveAds': 'Supprimer les pubs',
+  'pwRemoveAdsLine': 'Achat unique qui supprime les bannières publicitaires. Les fonctions Pro ne sont pas incluses.',
   'pwYearEquiv': 'Seulement {price} par semaine',
   'pwSave': 'Économisez {pct} %',
   'pwPopular': 'Le plus choisi',

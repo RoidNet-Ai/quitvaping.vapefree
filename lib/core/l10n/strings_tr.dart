@@ -322,6 +322,8 @@ const Map<String, String> stringsTr = {
   'pwPerMonth': 'ayda {price}',
   'pwPerYear': 'yılda {price}',
   'pwOnce': '{price} tek sefer',
+  'pwRemoveAds': 'Reklamları kaldır',
+  'pwRemoveAdsLine': 'Banner reklamları kaldıran tek seferlik satın alma. Pro özellikleri dahil değildir.',
   'pwYearEquiv': 'Haftada sadece {price}',
   'pwSave': '%{pct} tasarruf',
   'pwPopular': 'En çok seçilen',

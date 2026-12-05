@@ -98,7 +98,9 @@ class _AdBannerState extends ConsumerState<AdBanner> {
 
   @override
   Widget build(BuildContext context) {
-    if (!AdConfig.adsEnabled || ref.watch(proProvider)) {
+    if (!AdConfig.adsEnabled ||
+        ref.watch(proProvider) ||
+        ref.watch(noAdsProvider)) {
       return const SizedBox.shrink();
     }
     final width = MediaQuery.sizeOf(context).width.truncate();

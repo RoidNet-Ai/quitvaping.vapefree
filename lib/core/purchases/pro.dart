@@ -15,6 +15,18 @@ class ProController extends Notifier<bool> {
 
 final proProvider = NotifierProvider<ProController, bool>(ProController.new);
 
+/// True while the ads-only remove_ads purchase is active. Pro features stay
+/// locked; only the banner is hidden.
+class NoAdsController extends Notifier<bool> {
+  @override
+  bool build() => false;
+  void set(bool v) => state = v;
+}
+
+final noAdsProvider = NotifierProvider<NoAdsController, bool>(
+  NoAdsController.new,
+);
+
 /// Pro features are locked only when billing is configured and the user is
 /// not Pro. Without store keys (debug, tests) nothing is locked.
 final lockedProvider = Provider<bool>(

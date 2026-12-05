@@ -48,7 +48,10 @@ Future<void> main() async {
   unawaited(
     container
         .read(purchaseServiceProvider)
-        .init(container.read(proProvider.notifier).set),
+        .init(
+          container.read(proProvider.notifier).set,
+          onNoAds: container.read(noAdsProvider.notifier).set,
+        ),
   );
 
   runApp(

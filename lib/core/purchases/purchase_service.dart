@@ -9,9 +9,14 @@ const proEntitlement = 'pro';
 /// in the dashboard; the welcome offering holds the one-time reduced plans.
 const welcomeOfferingId = 'welcome';
 
+/// RevenueCat entitlement for the one-time remove_ads product only. It turns
+/// ads off and unlocks nothing else.
+const removeAdsEntitlement = 'remove_ads';
+const removeAdsProductId = 'com.roidnet.quitvaping.remove_ads';
+
 /// Store product ids (set up later in the stores and RevenueCat):
 /// com.roidnet.quitvaping.pro_weekly / pro_monthly / pro_yearly / pro_lifetime.
-enum PlanKind { weekly, monthly, yearly, lifetime }
+enum PlanKind { weekly, monthly, yearly, lifetime, removeAds }
 
 /// One purchasable plan, already priced by the store in the user's currency.
 class Plan {
@@ -53,7 +58,11 @@ abstract class PurchaseService {
   bool get configured;
 
   /// Starts the SDK. [onPro] is called now and whenever entitlement changes.
-  Future<void> init(void Function(bool pro) onPro);
+  /// [onNoAds] reports the ads-only "remove_ads" entitlement (not Pro).
+  Future<void> init(
+    void Function(bool pro) onPro, {
+    void Function(bool noAds)? onNoAds,
+  });
 
   /// Plans of the current offering, or of [offeringId] when given.
   Future<List<Plan>> plans({String? offeringId});
@@ -72,7 +81,13 @@ class NoopPurchaseService implements PurchaseService {
   @override
   bool get configured => false;
   @override
-  Future<void> init(void Function(bool pro) onPro) async => onPro(false);
+  Future<void> init(
+    void Function(bool pro) onPro, {
+    void Function(bool noAds)? onNoAds,
+  }) async {
+    onPro(false);
+    onNoAds?.call(false);
+  }
   @override
   Future<List<Plan>> plans({String? offeringId}) async => const [];
   @override
@@ -112,21 +127,43 @@ class RevenueCatService implements PurchaseService {
   bool _isPro(CustomerInfo info) =>
       info.entitlements.active.containsKey(proEntitlement);
 
+  bool _hasNoAds(CustomerInfo info) =>
+      info.entitlements.active.containsKey(removeAdsEntitlement) ||
+      info.allPurchasedProductIdentifiers.contains(removeAdsProductId);
+
   @override
-  Future<void> init(void Function(bool pro) onPro) async {
-    if (!configured || _started) return onPro(false);
+  Future<void> init(
+    void Function(bool pro) onPro, {
+    void Function(bool noAds)? onNoAds,
+  }) async {
+    if (!configured || _started) {
+      onPro(false);
+      onNoAds?.call(false);
+      return;
+    }
     try {
       await Purchases.configure(PurchasesConfiguration(_key));
       _started = true;
-      Purchases.addCustomerInfoUpdateListener((i) => onPro(_isPro(i)));
-      onPro(_isPro(await Purchases.getCustomerInfo()));
+      void apply(CustomerInfo i) {
+        onPro(_isPro(i));
+        onNoAds?.call(_hasNoAds(i));
+      }
+
+      Purchases.addCustomerInfoUpdateListener(apply);
+      apply(await Purchases.getCustomerInfo());
     } catch (e) {
       debugPrint('Purchases init failed: $e');
       onPro(false);
+      onNoAds?.call(false);
     }
   }
 
-  PlanKind? _kind(PackageType t) => switch (t) {
+  PlanKind? _kind(Package pkg) =>
+      pkg.storeProduct.identifier.contains('remove_ads')
+      ? PlanKind.removeAds
+      : _kindOf(pkg.packageType);
+
+  PlanKind? _kindOf(PackageType t) => switch (t) {
     PackageType.weekly => PlanKind.weekly,
     PackageType.monthly => PlanKind.monthly,
     PackageType.annual => PlanKind.yearly,
@@ -161,7 +198,7 @@ class RevenueCatService implements PurchaseService {
       if (offering == null) return const [];
       return [
         for (final pkg in offering.availablePackages)
-          if (_kind(pkg.packageType) case final kind?)
+          if (_kind(pkg) case final kind?)
             Plan(
               kind: kind,
               id: pkg.storeProduct.identifier,
@@ -186,9 +223,10 @@ class RevenueCatService implements PurchaseService {
     if (pkg is! Package) return PurchaseOutcome.failed;
     try {
       final r = await Purchases.purchase(PurchaseParams.package(pkg));
-      return _isPro(r.customerInfo)
-          ? PurchaseOutcome.purchased
-          : PurchaseOutcome.failed;
+      final ok = plan.kind == PlanKind.removeAds
+          ? _hasNoAds(r.customerInfo)
+          : _isPro(r.customerInfo);
+      return ok ? PurchaseOutcome.purchased : PurchaseOutcome.failed;
     } catch (e) {
       final code = e is PlatformException
           ? PurchasesErrorHelper.getErrorCode(e)
@@ -205,7 +243,8 @@ class RevenueCatService implements PurchaseService {
   Future<bool> restore() async {
     if (!_started) return false;
     try {
-      return _isPro(await Purchases.restorePurchases());
+      final info = await Purchases.restorePurchases();
+      return _isPro(info) || _hasNoAds(info);
     } catch (e) {
       debugPrint('Restore failed: $e');
       return false;

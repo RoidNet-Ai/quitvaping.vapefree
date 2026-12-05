@@ -76,7 +76,11 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
     final msg = ScaffoldMessenger.of(context);
     switch (outcome) {
       case PurchaseOutcome.purchased:
-        ref.read(proProvider.notifier).set(true);
+        if (plan.kind == PlanKind.removeAds) {
+          ref.read(noAdsProvider.notifier).set(true);
+        } else {
+          ref.read(proProvider.notifier).set(true);
+        }
         if (plan.trialDays > 0) {
           final code = ref.read(appProvider).localeCode;
           ref
@@ -160,6 +164,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
         PlanKind.monthly => 'pwMonthly',
         PlanKind.yearly => 'pwYearly',
         PlanKind.lifetime => 'pwLifetime',
+        PlanKind.removeAds => 'pwRemoveAds',
       });
       final price = context.tr(
         switch (p.kind) {
@@ -167,6 +172,7 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
           PlanKind.monthly => 'pwPerMonth',
           PlanKind.yearly => 'pwPerYear',
           PlanKind.lifetime => 'pwOnce',
+          PlanKind.removeAds => 'pwOnce',
         },
         {'price': p.introPriceString ?? p.priceString},
       );
@@ -269,6 +275,8 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
         ? ''
         : selected.kind == PlanKind.lifetime
         ? context.tr('pwLifetimeLine')
+        : selected.kind == PlanKind.removeAds
+        ? context.tr('pwRemoveAdsLine')
         : selected.introPrice != null
         ? context.tr('pwWelcomeLine', {
             'first': selected.introPriceString!,
