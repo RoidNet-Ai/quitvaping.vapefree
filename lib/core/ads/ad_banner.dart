@@ -7,6 +7,7 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../config/ad_config.dart';
+import '../firebase/firebase_init.dart';
 import '../purchases/pro.dart';
 
 /// True when ads must be non-personalized: on iOS the user declined (or
@@ -41,6 +42,7 @@ Future<void> initAds() async {
     );
     await done.future.timeout(const Duration(seconds: 20), onTimeout: () {});
     if (!await ConsentInformation.instance.canRequestAds()) return;
+    await enableTelemetry();
     await _askTracking();
     await MobileAds.instance.updateRequestConfiguration(
       RequestConfiguration(
