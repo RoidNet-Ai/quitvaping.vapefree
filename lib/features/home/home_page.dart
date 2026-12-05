@@ -224,36 +224,42 @@ class _Hero extends StatelessWidget {
               fill: scheme.onPrimary,
             ),
             child: Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    formatCount(context, days),
-                    style: theme.textTheme.displayLarge?.copyWith(
-                      color: scheme.onPrimary,
-                      fontWeight: FontWeight.w800,
-                      height: 1.0,
-                    ),
-                  ),
-                  Text(
-                    vapeFreeDaysLabel(context, days),
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: scheme.onPrimary.withValues(alpha: 0.9),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Directionality(
-                    textDirection: TextDirection.ltr,
-                    child: Text(
-                      hms,
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        color: scheme.onPrimary,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: const [FontFeature.tabularFigures()],
+              child: Padding(
+                padding: const EdgeInsets.all(28),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        formatCount(context, days),
+                        style: theme.textTheme.displayLarge?.copyWith(
+                          color: scheme.onPrimary,
+                          fontWeight: FontWeight.w800,
+                          height: 1.0,
+                        ),
                       ),
-                    ),
+                      Text(
+                        vapeFreeDaysLabel(context, days),
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: scheme.onPrimary.withValues(alpha: 0.9),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Text(
+                          hms,
+                          style: theme.textTheme.headlineSmall?.copyWith(
+                            color: scheme.onPrimary,
+                            fontWeight: FontWeight.w700,
+                            fontFeatures: const [FontFeature.tabularFigures()],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
           ),

@@ -67,25 +67,28 @@ class JournalPage extends ConsumerWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   for (var i = 1; i <= 5; i++)
-                    InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () => setState(() => mood = i),
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: mood == i
-                              ? Theme.of(context).colorScheme.primaryContainer
-                              : null,
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Column(
-                          children: [
-                            Icon(_moodIcons[i - 1], size: 34),
-                            Text(
-                              context.tr('mood$i'),
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ],
+                    Expanded(
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () => setState(() => mood = i),
+                        child: Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: mood == i
+                                ? Theme.of(context).colorScheme.primaryContainer
+                                : null,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            children: [
+                              Icon(_moodIcons[i - 1], size: 34),
+                              Text(
+                                context.tr('mood$i'),
+                                textAlign: TextAlign.center,
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

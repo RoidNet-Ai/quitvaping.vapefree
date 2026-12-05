@@ -399,7 +399,8 @@ class Strings {
       'rewardedLessonTitle': 'Unlock this lesson',
       'rewardedLessonBody': 'Watch a short ad to open this lesson for this session, or see Pro for all lessons.',
       'rewardedWatch': 'Watch ad',
-      'rewardedUnavailable': 'No ad is available right now. Try again in a moment.',
+      'rewardedUnavailable':
+          'No ad is available right now. Try again in a moment.',
       'setProTitle': 'Quit Vaping Pro',
       'setProActive': 'Active. Thank you for the support.',
       'setProUpsell': 'Triggers, savings goal and journal',
@@ -775,7 +776,7 @@ class Strings {
       'ms1y': 'سنة',
       'ms1yBody': 'سنة كاملة بلا تدخين إلكتروني. افتخر بنفسك.',
       'reached': 'تم الوصول',
-      'msProgress': 'أنجزت {p}%',
+      'msProgress': 'أنجزت {p} بالمئة',
 
       'journalTitle': 'اليوميات',
       'journalEmpty': 'لا يوجد شيء بعد',
@@ -901,7 +902,7 @@ class Strings {
       'pwRemoveAdsLine':
           'عملية شراء لمرة واحدة تزيل كل الإعلانات. لا تشمل ميزات برو.',
       'pwYearEquiv': 'بـ {price} فقط في الأسبوع',
-      'pwSave': 'وفّر {pct}%',
+      'pwSave': 'وفّر {pct} بالمئة',
       'pwPopular': 'الأكثر اختيارًا',
       'pwTrialLine': 'جرّب {days} أيام مجانًا، ثم {price} سنويًا.',
       'pwTrialReminder': 'نذكّرك قبل انتهاء الفترة التجريبية بيوم. يمكنك الإلغاء في أي وقت من إعدادات المتجر.',
@@ -919,7 +920,7 @@ class Strings {
       'pwClose': 'إغلاق',
       'pwWelcomeTitle': 'عرض لمرة واحدة لك',
       'pwWelcomeBody': 'سعر مخفّض يساعدك على الاستمرار. ستراه مرة واحدة فقط.',
-      'pwWelcomeOff': 'خصم {pct}%',
+      'pwWelcomeOff': 'خصم {pct} بالمئة',
       'pwThanks': 'مرحبًا بك في Pro. شكرًا لك.',
       'lockTitle': 'ميزة Pro',
       'lockBody': 'افتح هذه الميزة مع Pro.',

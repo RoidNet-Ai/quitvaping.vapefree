@@ -363,7 +363,7 @@ class SettingsPage extends ConsumerWidget {
                         ),
                       ),
                       const SizedBox(height: 8),
-                      Row(
+                      Wrap(
                         children: [
                           TextButton.icon(
                             onPressed: () =>
