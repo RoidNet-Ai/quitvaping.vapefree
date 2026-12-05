@@ -10,7 +10,8 @@ import '../../core/purchases/purchase_service.dart';
 import '../../core/reminders.dart';
 import '../../core/store/app_store.dart';
 
-const _privacyUrl = 'https://roidnet.com/links/app-privacy.html';
+const _privacyUrl =
+    'https://roidnet.com/links/app-privacy.html?utm_source=quitvaping';
 const _termsUrlApple =
     'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
 const _termsUrlGoogle = 'https://play.google.com/about/play-terms/';
