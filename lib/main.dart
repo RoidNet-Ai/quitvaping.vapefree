@@ -17,6 +17,9 @@ Future<void> main() async {
 
   await initFirebase();
   final initial = await loadInitialState();
+  try {
+    await loadEntitlementCache();
+  } catch (_) {}
   initAds(); // not awaited: never blocks launch
 
   final reminders = LocalReminderService();

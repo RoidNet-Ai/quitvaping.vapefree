@@ -119,7 +119,7 @@ class _AdBannerState extends ConsumerState<AdBanner> {
       listener: BannerAdListener(
         onAdLoaded: (_) => mounted ? setState(() {}) : null,
         onAdFailedToLoad: (ad, error) {
-          debugPrint('Banner failed ({error.code}): {error.message}');
+          debugPrint('Banner failed (${error.code}): ${error.message}');
           ad.dispose();
           if (mounted) setState(() => _ad = null);
           if (mounted && _attempts < _backoff.length) {
