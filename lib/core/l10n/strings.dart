@@ -1051,7 +1051,7 @@ class Strings {
       'learnTabLessons': 'دروس',
       'learnTabExercises': 'تمارين',
       'learnHomeTitle': 'دروس وتمارين',
-      'learnHomeSub': '{n} درسًا قصيرًا و4 تمارين موجّهة',
+      'learnHomeSub': '{n} درسًا قصيرًا و 4 تمارين موجّهة',
       'lessonNum': 'الدرس {n}',
       'exStep': 'الخطوة {n} من {total}',
       'exNext': 'التالي',
