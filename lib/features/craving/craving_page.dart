@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import '../../core/ads/fullscreen_ads.dart';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -101,8 +100,8 @@ class _CravingPageState extends ConsumerState<CravingPage>
       setState(() => _resisted = true);
       maybeAskForReview();
     } else {
+      // No interstitial after a slip: that moment needs support, not ads.
       context.pop();
-      FullScreenAds.instance.maybeShowInterstitial();
     }
   }
 
@@ -488,10 +487,9 @@ class _CravingPageState extends ConsumerState<CravingPage>
                       app.resistedCount >= 1 &&
                       !app.paywallShown.containsKey('craving');
                   context.pop();
+                  // The craving flow stays ad-free; only the paywall offer.
                   if (show) {
                     context.push('/paywall?t=craving');
-                  } else {
-                    FullScreenAds.instance.maybeShowInterstitial();
                   }
                 },
                 child: Text(context.tr('close')),

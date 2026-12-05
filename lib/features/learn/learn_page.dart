@@ -134,6 +134,13 @@ class LearnPage extends ConsumerWidget {
                           16,
                         ),
                         expandedCrossAxisAlignment: CrossAxisAlignment.start,
+                        // Neutral moment for an interstitial: the reader just
+                        // finished a lesson and closed it (gap rules apply).
+                        onExpansionChanged: (expanded) {
+                          if (!expanded) {
+                            FullScreenAds.instance.maybeShowInterstitial();
+                          }
+                        },
                         children: [
                           Text(
                             context.tr(lessonKey(i, 'B')),
