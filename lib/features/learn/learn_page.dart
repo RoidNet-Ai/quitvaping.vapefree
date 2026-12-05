@@ -89,8 +89,18 @@ class LearnPage extends ConsumerWidget {
           title: Text(context.tr('learnTitle')),
           bottom: TabBar(
             tabs: [
-              Tab(text: context.tr('learnTabLessons')),
-              Tab(text: context.tr('learnTabExercises')),
+              Tab(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(context.tr('learnTabLessons')),
+                ),
+              ),
+              Tab(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(context.tr('learnTabExercises')),
+                ),
+              ),
             ],
           ),
         ),

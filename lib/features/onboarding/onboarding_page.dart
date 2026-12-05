@@ -258,11 +258,14 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
                       child: Text(context.tr('back')),
                     ),
                   const Spacer(),
-                  SizedBox(
-                    width: 200,
+                  Flexible(
+                    flex: 2,
                     child: FilledButton(
                       onPressed: last ? _finish : () => setState(() => _step++),
-                      child: Text(context.tr(last ? 'start' : 'next')),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(context.tr(last ? 'start' : 'next')),
+                      ),
                     ),
                   ),
                 ],
