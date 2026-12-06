@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -108,6 +107,14 @@ class _HomePageState extends ConsumerState<HomePage> {
         : reasons[(days + now.day) % reasons.length];
 
     return Scaffold(
+      // The craving button stays visible no matter how far the user scrolls.
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () => context.push('/craving'),
+        backgroundColor: AppColors.coralFill,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.sos_rounded),
+        label: Text(context.tr('cravingSos')),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
@@ -126,8 +133,6 @@ class _HomePageState extends ConsumerState<HomePage> {
             ),
             const SizedBox(height: 16),
             _Hero(progress: progress),
-            const SizedBox(height: 16),
-            _SosButton(onTap: () => context.push('/craving')),
             const SizedBox(height: 16),
             _StatsGrid(progress: progress, resisted: app.resistedCount),
             const SizedBox(height: 16),
@@ -198,69 +203,57 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final d = progress.smokeFree;
     final days = d.inDays;
     final hms =
         '${two(d.inHours % 24)}:${two(d.inMinutes % 60)}:${two(d.inSeconds % 60)}';
     return Container(
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [scheme.primary, scheme.tertiary],
+        gradient: const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.aqua, Color(0xFF8ED8E4)],
         ),
         borderRadius: BorderRadius.circular(28),
       ),
-      padding: const EdgeInsets.symmetric(vertical: 24),
-      child: Center(
-        child: SizedBox(
-          width: 240,
-          height: 240,
-          child: CustomPaint(
-            painter: _RingPainter(
-              fraction: progress.nextFraction,
-              track: scheme.onPrimary.withValues(alpha: 0.25),
-              fill: scheme.onPrimary,
-            ),
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(28),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        formatCount(context, days),
-                        style: theme.textTheme.displayLarge?.copyWith(
-                          color: scheme.onPrimary,
-                          fontWeight: FontWeight.w800,
-                          height: 1.0,
-                        ),
-                      ),
-                      Text(
-                        vapeFreeDaysLabel(context, days),
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: scheme.onPrimary.withValues(alpha: 0.9),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Directionality(
-                        textDirection: TextDirection.ltr,
-                        child: Text(
-                          hms,
-                          style: theme.textTheme.headlineSmall?.copyWith(
-                            color: scheme.onPrimary,
-                            fontWeight: FontWeight.w700,
-                            fontFeatures: const [FontFeature.tabularFigures()],
-                          ),
-                        ),
-                      ),
-                    ],
+      padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 16),
+      child: CustomPaint(
+        painter: _SkyPainter(days: days),
+        child: Center(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  formatCount(context, days),
+                  style: theme.textTheme.displayLarge?.copyWith(
+                    fontSize: 96,
+                    color: Colors.white,
+                    fontWeight: FontWeight.w800,
+                    height: 1.0,
                   ),
                 ),
-              ),
+                Text(
+                  vapeFreeDaysLabel(context, days),
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: Colors.white.withValues(alpha: 0.95),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Directionality(
+                  textDirection: TextDirection.ltr,
+                  child: Text(
+                    hms,
+                    style: theme.textTheme.headlineSmall?.copyWith(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -269,101 +262,45 @@ class _Hero extends StatelessWidget {
   }
 }
 
-class _RingPainter extends CustomPainter {
-  _RingPainter({
-    required this.fraction,
-    required this.track,
-    required this.fill,
-  });
-  final double fraction;
-  final Color track;
-  final Color fill;
+/// The clearing sky: two cloud banks part and fade as the vape-free streak
+/// grows (fully clear around day 30).
+class _SkyPainter extends CustomPainter {
+  _SkyPainter({required this.days});
+
+  final int days;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const stroke = 12.0;
-    final rect = Offset.zero & size;
-    final arc = rect.deflate(stroke / 2);
-    final base = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..color = track;
-    canvas.drawArc(arc, 0, math.pi * 2, false, base);
-    final top = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke
-      ..strokeCap = StrokeCap.round
-      ..color = fill;
-    canvas.drawArc(arc, -math.pi / 2, math.pi * 2 * fraction, false, top);
+    final open = (days / 30).clamp(0.0, 1.0);
+    final cloudPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.85 - 0.55 * open);
+    final spread = open * size.width * 0.34;
+    _cloud(canvas, Offset(size.width * 0.22 - spread, size.height * 0.30),
+        size.width * 0.16, cloudPaint);
+    _cloud(canvas, Offset(size.width * 0.78 + spread, size.height * 0.22),
+        size.width * 0.18, cloudPaint);
+    _cloud(canvas, Offset(size.width * 0.5 - spread * 0.6, size.height * 0.85),
+        size.width * 0.14, cloudPaint);
+    // Sun strengthens as the sky clears.
+    final sun = Paint()
+      ..color = const Color(0xFFFFE9A8).withValues(alpha: 0.25 + 0.6 * open);
+    canvas.drawCircle(
+        Offset(size.width * 0.5, size.height * 0.18), size.width * 0.10, sun);
+  }
+
+  void _cloud(Canvas canvas, Offset c, double r, Paint paint) {
+    canvas.drawCircle(c + Offset(-r * 0.7, r * 0.15), r * 0.62, paint);
+    canvas.drawCircle(c, r * 0.8, paint);
+    canvas.drawCircle(c + Offset(r * 0.7, r * 0.18), r * 0.58, paint);
+    canvas.drawRect(
+        Rect.fromLTWH(c.dx - r * 1.2, c.dy, r * 2.4, r * 0.55), paint);
   }
 
   @override
-  bool shouldRepaint(_RingPainter old) =>
-      old.fraction != fraction || old.track != track || old.fill != fill;
+  bool shouldRepaint(_SkyPainter old) => old.days != days;
 }
 
-class _SosButton extends StatelessWidget {
-  const _SosButton({required this.onTap});
-  final VoidCallback onTap;
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Material(
-      color: theme.colorScheme.errorContainer,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: theme.colorScheme.error,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.sos_rounded,
-                  color: theme.colorScheme.onError,
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.tr('cravingSos'),
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        color: theme.colorScheme.onErrorContainer,
-                      ),
-                    ),
-                    Text(
-                      context.tr('cravingSosSub'),
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: theme.colorScheme.onErrorContainer,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: theme.colorScheme.onErrorContainer,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 class _StatsGrid extends StatelessWidget {
   const _StatsGrid({required this.progress, required this.resisted});

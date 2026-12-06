@@ -25,12 +25,17 @@ ThemeData appTheme(
         onPrimary: dark ? const Color(0xFF00201B) : Colors.white,
       );
   final base = ThemeData(useMaterial3: true, colorScheme: scheme);
-  // Almarai (OFL) is the brand font in both languages.
-  // Noto Sans covers the Latin letters Almarai lacks (Turkish, French).
-  final textTheme = base.textTheme.apply(
-    fontFamily: 'Almarai',
-    fontFamilyFallback: const ['NotoSans'],
-  );
+  // Latin UI renders in Poppins (display) with Manrope fallback; Arabic
+  // keeps Almarai. Noto Sans covers Latin letters the others lack.
+  final textTheme = arabic
+      ? base.textTheme.apply(
+          fontFamily: 'Almarai',
+          fontFamilyFallback: const ['Poppins', 'NotoSans'],
+        )
+      : base.textTheme.apply(
+          fontFamily: 'Poppins',
+          fontFamilyFallback: const ['Manrope', 'NotoSans'],
+        );
 
   return base.copyWith(
     textTheme: textTheme,
@@ -95,7 +100,14 @@ ThemeData appTheme(
 /// Brand colors. Status colors are theme-aware so text and icons keep
 /// WCAG AA contrast (4.5:1) on surfaces in both light and dark themes.
 class AppColors {
-  static const Color seed = Color(0xFF0E9F8E);
+  // Quit Vaping identity (rule 31): clearing sky over the ocean.
+  static const Color sky = Color(0xFFE6F6FB); // light surface
+  static const Color aqua = Color(0xFF17A2B8); // brand primary
+  static const Color coral = Color(0xFF7A3B2E); // coral text on light coral
+  static const Color coralFill = Color(0xFFFF7A59); // craving action
+  static const Color ocean = Color(0xFF0B3C49); // ocean text
+  static const Color oceanDeep = Color(0xFF062630); // dark surface
+  static const Color seed = aqua;
 
   static bool _dark(BuildContext c) =>
       Theme.of(c).brightness == Brightness.dark;

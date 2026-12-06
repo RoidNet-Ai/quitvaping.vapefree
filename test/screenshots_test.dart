@@ -68,6 +68,19 @@ void main() {
       noto.addFont(Future.value(ByteData.view(data.buffer)));
     }
     await noto.load();
+    for (final entry in {
+      'Poppins': ['Regular', 'Medium', 'SemiBold', 'Bold'],
+      'Manrope': ['Regular', 'Medium', 'Bold'],
+    }.entries) {
+      final loader = FontLoader(entry.key);
+      for (final w in entry.value) {
+        final data = File(
+          'assets/fonts/${entry.key.toLowerCase()}/${entry.key}-$w.ttf',
+        ).readAsBytesSync();
+        loader.addFont(Future.value(ByteData.view(data.buffer)));
+      }
+      await loader.load();
+    }
     final flutterRoot = Platform.environment['FLUTTER_ROOT'];
     if (flutterRoot != null) {
       final icons = File(
