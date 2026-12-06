@@ -106,6 +106,9 @@ class AppColors {
   static const Color coral = Color(0xFF7A3B2E); // coral text on light coral
   static const Color coralFill = Color(0xFFFF7A59); // craving action
   static const Color ocean = Color(0xFF0B3C49); // ocean text
+  // Hero sky: light enough for ocean text at AA (>= 4.5:1) at both ends.
+  static const Color skyTop = Color(0xFF7FD3E3);
+  static const Color skyBottom = Color(0xFFC9EEF5);
   static const Color oceanDeep = Color(0xFF062630); // dark surface
   static const Color seed = aqua;
 

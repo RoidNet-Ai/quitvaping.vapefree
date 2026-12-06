@@ -111,13 +111,14 @@ class _HomePageState extends ConsumerState<HomePage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push('/craving'),
         backgroundColor: AppColors.coralFill,
-        foregroundColor: Colors.white,
+        foregroundColor: AppColors.oceanDeep,
         icon: const Icon(Icons.sos_rounded),
         label: Text(context.tr('cravingSos')),
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          // Room for the extended craving FAB so it never covers a card.
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 96),
           children: [
             Text(
               _greeting(context, now),
@@ -212,7 +213,7 @@ class _Hero extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.aqua, Color(0xFF8ED8E4)],
+          colors: [AppColors.skyTop, AppColors.skyBottom],
         ),
         borderRadius: BorderRadius.circular(28),
       ),
@@ -229,7 +230,7 @@ class _Hero extends StatelessWidget {
                   formatCount(context, days),
                   style: theme.textTheme.displayLarge?.copyWith(
                     fontSize: 96,
-                    color: Colors.white,
+                    color: AppColors.ocean,
                     fontWeight: FontWeight.w800,
                     height: 1.0,
                   ),
@@ -237,7 +238,7 @@ class _Hero extends StatelessWidget {
                 Text(
                   vapeFreeDaysLabel(context, days),
                   style: theme.textTheme.titleMedium?.copyWith(
-                    color: Colors.white.withValues(alpha: 0.95),
+                    color: AppColors.ocean,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -247,7 +248,7 @@ class _Hero extends StatelessWidget {
                   child: Text(
                     hms,
                     style: theme.textTheme.headlineSmall?.copyWith(
-                      color: Colors.white,
+                      color: AppColors.ocean,
                       fontWeight: FontWeight.w700,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
