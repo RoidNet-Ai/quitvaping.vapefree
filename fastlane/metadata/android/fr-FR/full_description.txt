@@ -36,10 +36,6 @@ L'appli est gratuite pour commencer et contient des publicités. Pro est faculta
 
 Tes données pour arrêter la vape restent sur ton téléphone. L'application envoie des rapports d'utilisation et de plantage anonymes (Firebase) pour corriger les bugs ; consulte la politique de confidentialité pour plus de détails. Aucun compte n'est nécessaire pour commencer. Choisis entre français, anglais, arabe, turc, espagnol et allemand, avec thème clair ou sombre et rappels discrets.
 
-🚀 Commence Aujourd'hui à Arrêter la Vape
-
-Télécharge Arrêter la Vape: Compteur maintenant. Indique ton moment d'arrêt, découvre tes déclencheurs, vaincs les envies et savoure chaque jour sans vape. Ton compteur démarre dès que tu démarres.
-
 Assistance et questions : info@roidnet.com
 
 Cette appli est un outil d'aide personnelle. Elle ne donne pas de conseil médical. Parles-en à un médecin si tu as besoin d'aide pour arrêter la nicotine.

@@ -39,10 +39,6 @@ Die App ist kostenlos nutzbar und enthält Werbung. Pro ist optional: als Wochen
 
 Deine Daten zum Rauchstopp bleiben auf deinem Handy. Die App sendet anonyme Nutzungs- und Absturzberichte (Firebase), damit Fehler behoben werden können; Details stehen in der Datenschutzerklärung. Zum Start brauchst du kein Konto. Wähle zwischen Deutsch, Englisch, Arabisch, Türkisch, Spanisch und Französisch, mit hellem oder dunklem Design und sanften Erinnerungen.
 
-🚀 Starte Heute Deinen Rauchstopp
-
-Lade Rauchstopp: Dampfen aufhören jetzt herunter. Lege deinen Stopp-Zeitpunkt fest, erkenne deine Auslöser, besiege das Verlangen und genieße jeden dampffreien Tag. Dein Timer startet, sobald du startest.
-
 Support und Anfragen: info@roidnet.com
 
 Diese App ist ein Hilfsmittel zur Selbsthilfe. Sie gibt keinen medizinischen Rat. Sprich mit einem Arzt, wenn du Hilfe beim Nikotinstopp brauchst.
