@@ -15,3 +15,5 @@ Health content is general information and not medical advice.
 - `ci.yml`: analyze, tests, signed-with-debug release build (on push to main)
 - `android_release.yml`: manual signed release (needs the repo secrets `KEYSTORE_*` and `TELEGRAM_*`)
 - `screenshots.yml`: manual golden screenshots
+
+iOS metadata: `fastlane/metadata/ios/<locale>/` is the canonical iOS source; top-level `fastlane/metadata/<locale>/` dirs are synced copies of it.
