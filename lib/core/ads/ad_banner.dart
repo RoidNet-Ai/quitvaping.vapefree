@@ -56,6 +56,7 @@ Future<void> initAds() async {
     );
     await done.future.timeout(const Duration(seconds: 20), onTimeout: () {});
     if (!await ConsentInformation.instance.canRequestAds()) {
+      logAdDiagnostics('consent', 'failed canRequestAds=false after UMP');
       if (!adsReady.isCompleted) adsReady.complete();
       return;
     }
@@ -95,7 +96,7 @@ Future<void> initAds() async {
       isPro: () => adsSuppressed(),
     );
   } catch (e) {
-    debugPrint('Ads init skipped: $e');
+    logAdDiagnostics('init', 'failed $e');
   } finally {
     if (!adsReady.isCompleted) adsReady.complete();
   }
@@ -132,9 +133,13 @@ class _AdBannerState extends ConsumerState<AdBanner> {
       size: size,
       request: AdRequest(nonPersonalizedAds: _nonPersonalized),
       listener: BannerAdListener(
-        onAdLoaded: (_) => mounted ? setState(() {}) : null,
+        onAdLoaded: (_) {
+          logAdDiagnostics('banner', 'loaded');
+          if (mounted) setState(() {});
+        },
         onAdFailedToLoad: (ad, error) {
-          debugPrint('Banner failed (${error.code}): ${error.message}');
+          logAdDiagnostics('banner',
+              'failed code=${error.code} domain=${error.domain}: ${error.message}');
           ad.dispose();
           if (mounted) setState(() => _ad = null);
           if (mounted && _attempts < _backoff.length) {

@@ -25,6 +25,25 @@ Future<void> initFirebase() async {
   }
 }
 
+/// Ad diagnostics for the field: why a placement did or did not serve.
+/// Non-fatal Crashlytics entries with the SDK error code/message, so a
+/// no-fill on a real phone is visible in the console (never in the UI).
+void logAdDiagnostics(String placement, String message) {
+  debugPrint('ad_$placement: $message');
+  if (!firebaseReady) return;
+  try {
+    FirebaseCrashlytics.instance.log('ad_$placement: $message');
+    if (message.startsWith('failed')) {
+      FirebaseCrashlytics.instance.recordError(
+        Exception('ad_$placement $message'),
+        null,
+        reason: 'ad diagnostics',
+        fatal: false,
+      );
+    }
+  } catch (_) {}
+}
+
 /// Turns on anonymous analytics and crash reports. Call only after the user
 /// consent form (UMP) has allowed it.
 Future<void> enableTelemetry() async {
