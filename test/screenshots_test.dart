@@ -103,16 +103,29 @@ void main() {
           locale: Locale(lang),
           supportedLocales: [for (final c in Strings.supported) Locale(c)],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          // Headless captures paint elevation shadows as solid black rings;
+          // flatten FAB elevation for the store shots only.
           theme: appTheme(
             dark ? Brightness.dark : Brightness.light,
             AppColors.seed,
             arabic: lang == 'ar',
+          ).copyWith(
+            floatingActionButtonTheme: const FloatingActionButtonThemeData(
+              elevation: 0,
+              focusElevation: 0,
+              hoverElevation: 0,
+              highlightElevation: 0,
+            ),
           ),
           home: page,
         ),
       ),
     );
     await tester.pump(const Duration(milliseconds: 300));
+    FocusManager.instance.primaryFocus?.unfocus();
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTouch;
+    await tester.pump(const Duration(milliseconds: 100));
     if (name == 'home_goal') {
       await tester.drag(find.byType(ListView).first, const Offset(0, -760));
       await tester.pumpAndSettle();

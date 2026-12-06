@@ -4,6 +4,18 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/strings.dart';
 import '../models/models.dart';
 
+const _arSymbols = <String, String>{
+  'SAR': 'ر.س',
+  'AED': 'د.إ',
+  'QAR': 'ر.ق',
+  'KWD': 'د.ك',
+  'BHD': 'د.ب',
+  'OMR': 'ر.ع',
+  'EGP': 'ج.م',
+  'JOD': 'د.أ',
+  'MAD': 'د.م',
+};
+
 /// Formats [value] in [currencyCode], e.g. `$1,234` or `1,234 SAR`.
 String formatMoney(BuildContext context, double value, String currencyCode) {
   final lang = Localizations.localeOf(context).languageCode;
@@ -13,7 +25,8 @@ String formatMoney(BuildContext context, double value, String currencyCode) {
     locale: lang,
     decimalDigits: digits,
   ).format(value);
-  return c.prefix ? '${c.symbol}$n' : '$n ${c.symbol}';
+  final sym = lang == 'ar' ? (_arSymbols[c.code] ?? c.symbol) : c.symbol;
+  return c.prefix ? '$sym$n' : '$n $sym';
 }
 
 String formatCount(BuildContext context, num value) {

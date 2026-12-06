@@ -766,9 +766,9 @@ class Strings {
       'slipKeep': 'أكمل وسجّلها فقط',
       'slipLogged': 'تم التسجيل. ارفق بنفسك وأكمل الطريق.',
       'slipResetDone': 'تم تصفير العدّاد. أفضل مدة لك محفوظة.',
-      'durationDays': '{n} ي',
-      'durationHours': '{n} س',
-      'durationMinutes': '{n} د',
+      'durationDays': '{n} يوم',
+      'durationHours': '{n} ساعة',
+      'durationMinutes': '{n} دقيقة',
       'allMilestonesDone': 'وصلت إلى كل المراحل. استمر!',
 
       'sosTitle': 'طوارئ الرغبة',
