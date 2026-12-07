@@ -33,6 +33,11 @@ jobs:
       - name: Pub get
         run: flutter pub get
 
+      - name: Fetch google-services.json
+        env:
+          FIREBASE_SA_JSON: ${{ secrets.FIREBASE_SA_JSON }}
+        run: bash .github/scripts/fetch_google_services.sh
+
       - name: Build debug APK with Test Store key
         run: flutter build apk --debug --dart-define=RC_ANDROID_KEY="${{ inputs.rc_test_key }}"
 
