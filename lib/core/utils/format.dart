@@ -97,7 +97,7 @@ String shortDuration(BuildContext context, Duration d) {
   return t('durationMinutes', d.inMinutes < 1 ? 1 : d.inMinutes);
 }
 
-/// Date such as `27 Nov` or `27 نوفمبر`, with the time when [withTime].
+/// Date such as `٢٧ Nov` or `٢٧ نوفمبر`, with the time when [withTime].
 String formatDate(BuildContext context, DateTime d, {bool withTime = false}) {
   final base = '${formatCount(context, d.day)} ${context.tr('m${d.month}')}';
   if (!withTime) return base;
