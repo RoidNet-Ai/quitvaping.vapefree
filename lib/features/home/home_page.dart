@@ -274,7 +274,7 @@ class _SkyPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final open = (days / 30).clamp(0.0, 1.0);
     final cloudPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.85 - 0.55 * open);
+      ..color = Colors.white.withValues(alpha: 0.38 - 0.22 * open);
     final spread = open * size.width * 0.34;
     _cloud(canvas, Offset(size.width * 0.22 - spread, size.height * 0.30),
         size.width * 0.16, cloudPaint);
@@ -293,8 +293,11 @@ class _SkyPainter extends CustomPainter {
     canvas.drawCircle(c + Offset(-r * 0.7, r * 0.15), r * 0.62, paint);
     canvas.drawCircle(c, r * 0.8, paint);
     canvas.drawCircle(c + Offset(r * 0.7, r * 0.18), r * 0.58, paint);
-    canvas.drawRect(
-        Rect.fromLTWH(c.dx - r * 1.2, c.dy, r * 2.4, r * 0.55), paint);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(c.dx - r * 1.2, c.dy, r * 2.4, r * 0.55),
+            Radius.circular(r * 0.3)),
+        paint);
   }
 
   @override
