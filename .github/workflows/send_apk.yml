@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       version_code:
-        description: 'Build number of the GitHub release (tag v1.0.0-<code>)'
+        description: 'Build number of the GitHub release (tag v<version>-<code>)'
         required: true
 
 jobs:
@@ -21,10 +21,15 @@ jobs:
           sparse-checkout: .github/scripts
 
       - name: Download APK from GitHub release
+        id: dl
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release download "v1.0.0-${{ github.event.inputs.version_code }}" --repo ${{ github.repository }} --pattern "*.apk" --dir apk
+          TAG=$(gh release list --repo ${{ github.repository }} --limit 50 --json tagName --jq '.[].tagName' | grep -E -- "-${{ github.event.inputs.version_code }}$" | head -1)
+          test -n "$TAG" || { echo "no release tag for build ${{ github.event.inputs.version_code }}"; exit 1; }
+          echo "Using release tag $TAG"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          gh release download "$TAG" --repo ${{ github.repository }} --pattern "*.apk" --dir apk
           ls -la apk/
 
       - name: Set up Python
@@ -41,4 +46,4 @@ jobs:
         run: |
           pip install --quiet telethon
           python .github/scripts/send_to_telegram.py "apk/app-release.apk" \
-            "🚀 ${{ github.event.repository.name }} v1.0.0+${{ github.event.inputs.version_code }}"
+            "🚀 ${{ github.event.repository.name }} ${{ steps.dl.outputs.tag }}+${{ github.event.inputs.version_code }}"
