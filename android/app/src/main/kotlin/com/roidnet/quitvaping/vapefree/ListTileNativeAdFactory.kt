@@ -9,7 +9,7 @@ import android.widget.TextView
 import com.google.android.gms.ads.nativead.MediaView
 import com.google.android.gms.ads.nativead.NativeAd
 import com.google.android.gms.ads.nativead.NativeAdView
-import io.flutter.plugins.googlemobileads.NativeAdFactory
+import io.flutter.plugins.googlemobileads.GoogleMobileAdsPlugin
 
 /**
  * The app's own native-ad factory (id "listTile"). The main image/video
@@ -17,7 +17,7 @@ import io.flutter.plugins.googlemobileads.NativeAdFactory
  * Google requires; the layout carries a visible "Ad" badge.
  */
 class ListTileNativeAdFactory(private val context: Context) :
-    NativeAdFactory {
+    GoogleMobileAdsPlugin.NativeAdFactory {
 
     override fun createNativeAd(
         nativeAd: NativeAd,
