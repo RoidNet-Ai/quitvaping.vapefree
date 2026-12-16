@@ -126,7 +126,14 @@ class _AdBannerState extends ConsumerState<AdBanner> {
 
   Future<void> _load(int width) async {
     _width = width;
-    final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
+    // Standard anchored height; the large variant left a tall empty
+    // frame. Deprecated in google_mobile_ads 8 in favour of the large
+    // variant we deliberately do not want.
+    // ignore: deprecated_member_use
+    final size = await AdSize.getAnchoredAdaptiveBannerAdSize(
+      Orientation.portrait,
+      width,
+    ); // standard anchored height, no tall empty frame
     if (size == null || !mounted) return;
     final ad = BannerAd(
       adUnitId: AdConfig.bannerUnitId,
