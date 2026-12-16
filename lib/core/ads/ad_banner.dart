@@ -126,7 +126,10 @@ class _AdBannerState extends ConsumerState<AdBanner> {
 
   Future<void> _load(int width) async {
     _width = width;
-    final size = await AdSize.getLargeAnchoredAdaptiveBannerAdSize(width);
+    final size = await AdSize.getAnchoredAdaptiveBannerAdSize(
+      Orientation.portrait,
+      width,
+    ); // standard anchored height, no tall empty frame
     if (size == null || !mounted) return;
     final ad = BannerAd(
       adUnitId: AdConfig.bannerUnitId,
