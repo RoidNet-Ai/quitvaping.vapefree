@@ -30,7 +30,6 @@ String formatMoney(BuildContext context, double value, String currencyCode) {
 }
 
 String formatCount(BuildContext context, num value) {
-  final lang = Localizations.localeOf(context).languageCode;
   return NumberFormat.decimalPattern('en').format(value); // Latin digits always
 }
 
