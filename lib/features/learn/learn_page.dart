@@ -12,7 +12,7 @@ import '../../core/purchases/pro.dart';
 const lessonCount = 31;
 
 /// Lessons up to this index are free; the rest need Pro.
-const freeLessons = 5;
+const freeLessons = 11; // 35% of 31 lessons (owner free-tier rule)
 
 /// Guided exercises: key prefix ex1..ex4 and step counts.
 const exerciseSteps = [5, 5, 4, 4];
@@ -116,6 +116,28 @@ class LearnPage extends ConsumerWidget {
               ListView(
                 padding: const EdgeInsets.fromLTRB(12, 8, 12, 24),
                 children: [
+                  // Rewarded entry is visible before the free lessons run
+                  // out, not only after hitting a lock (owner rule).
+                  if (locked)
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(Icons.play_circle_outline_rounded),
+                        title: Text(context.tr('rewardedLessonTitle')),
+                        subtitle: Text(context.tr('rewardedLessonBody')),
+                        trailing: TextButton(
+                          onPressed: () {
+                            final next = [
+                              for (var i = freeLessons; i < lessonCount; i++)
+                                if (!unlocked.contains(i)) i,
+                            ].firstOrNull;
+                            if (next != null) {
+                              _offerLesson(context, ref, next);
+                            }
+                          },
+                          child: Text(context.tr('rewardedWatch')),
+                        ),
+                      ),
+                    ),
                   for (var i = 0; i < lessonCount; i++) ...[
                     if (locked && i >= freeLessons && !unlocked.contains(i))
                       ListTile(

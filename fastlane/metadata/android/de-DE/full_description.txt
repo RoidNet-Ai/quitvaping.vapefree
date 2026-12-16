@@ -42,3 +42,7 @@ Deine Daten zum Rauchstopp bleiben auf deinem Handy. Die App sendet anonyme Nutz
 Support und Anfragen: info@roidnet.com
 
 Diese App ist ein Hilfsmittel zur Selbsthilfe. Sie gibt keinen medizinischen Rat. Sprich mit einem Arzt, wenn du Hilfe beim Nikotinstopp brauchst.
+
+This app is not a medical device and does not diagnose, treat, cure, or prevent any medical condition.
+Privacy Policy: https://roidnet.com/links/app-privacy.html
+Terms of Use (EULA): https://roidnet.com/links/app-terms.html

@@ -242,6 +242,33 @@ class JournalPage extends ConsumerWidget {
                           ].join('\n'),
                         ),
                         isThreeLine: r.subtitle.isNotEmpty,
+                        // Clear text delete with confirmation naming the
+                        // entry (owner rule); swipe alone is not enough.
+                        trailing: TextButton(
+                          onPressed: () async {
+                            final ok = await showDialog<bool>(
+                              context: context,
+                              builder: (context) => AlertDialog(
+                                title: Text(context.tr('deleteEntryQ')),
+                                content: Text(r.title),
+                                actions: [
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, false),
+                                    child: Text(context.tr('cancel')),
+                                  ),
+                                  TextButton(
+                                    onPressed: () =>
+                                        Navigator.pop(context, true),
+                                    child: Text(context.tr('delete')),
+                                  ),
+                                ],
+                              ),
+                            );
+                            if (ok == true) r.onDelete();
+                          },
+                          child: Text(context.tr('delete')),
+                        ),
                       ),
                     ),
                   );

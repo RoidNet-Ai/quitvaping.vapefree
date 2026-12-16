@@ -27,3 +27,4 @@ This app is a self-help tool. It does not give medical advice. Talk to a doctor 
 
 For support: info@roidnet.com
 Terms of Use: https://roidnet.com/links/app-terms.html
+Privacy Policy: https://roidnet.com/links/app-privacy.html

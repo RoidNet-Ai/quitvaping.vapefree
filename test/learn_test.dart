@@ -30,9 +30,10 @@ void main() {
       }
     }
     expect(lessonCount, greaterThanOrEqualTo(30));
+    expect(freeLessons / lessonCount, greaterThanOrEqualTo(0.35));
   });
 
-  testWidgets('free users see 5 open lessons, the rest are locked', (
+  testWidgets('free users see 35% open lessons, the rest are locked', (
     tester,
   ) async {
     await tall(tester);

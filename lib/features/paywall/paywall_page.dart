@@ -4,17 +4,14 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/purchases/pro.dart';
 import '../../core/purchases/purchase_service.dart';
 import '../../core/reminders.dart';
 import '../../core/store/app_store.dart';
 
-const _privacyUrl =
-    'https://roidnet.com/links/app-privacy.html?utm_source=quitvaping';
-const _termsUrlApple =
-    'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
-const _termsUrlGoogle = 'https://play.google.com/about/play-terms/';
+// Privacy/Terms come from AppConfig (single source, correct utm_source).
 
 /// Full-screen paywall with a visible close button.
 /// [trigger] is one of: ob (after onboarding), day3, craving, lock, settings,
@@ -43,10 +40,9 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
   }
 
   String _money(double v, Plan p) {
-    final lang = Localizations.localeOf(context).languageCode;
     try {
       return NumberFormat.simpleCurrency(
-        locale: lang,
+        locale: 'en', // Latin digits in every language (owner rule)
         name: p.currency,
       ).format(v);
     } catch (_) {
@@ -56,8 +52,11 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
 
   Future<void> _close() async {
     final app = ref.read(appProvider);
-    // First paywall closed: offer the reduced plans once.
-    if (widget.trigger == 'ob' && !app.paywallShown.containsKey('welcome')) {
+    // Closing the first paywall (any trigger) immediately shows the
+    // one-time discount offer with real discount plans; closing that
+    // offer goes back home. If no discount plans load, close normally
+    // and offer again next time (welcome is only marked when shown).
+    if (!_welcome && !app.paywallShown.containsKey('welcome')) {
       final welcome = await ref.read(plansProvider(true).future);
       if (!mounted) return;
       if (welcome.isNotEmpty) {
@@ -291,7 +290,6 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
             'price': selected.priceString,
           })
         : context.tr('pwRenewLine');
-    final isApple = Theme.of(context).platform == TargetPlatform.iOS;
 
     return Scaffold(
       body: SafeArea(
@@ -396,12 +394,11 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
                       child: Text(context.tr('pwRestore')),
                     ),
                     TextButton(
-                      onPressed: () =>
-                          _open(isApple ? _termsUrlApple : _termsUrlGoogle),
+                      onPressed: () => _open(AppConfig.termsOfUseUrl),
                       child: Text(context.tr('pwTerms')),
                     ),
                     TextButton(
-                      onPressed: () => _open(_privacyUrl),
+                      onPressed: () => _open(AppConfig.privacyPolicyUrl),
                       child: Text(context.tr('pwPrivacy')),
                     ),
                   ],

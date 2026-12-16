@@ -141,10 +141,9 @@ class SettingsPage extends ConsumerWidget {
                 leading: const SizedBox(width: 24),
                 title: Text(context.tr('remTime')),
                 trailing: Text(
-                  TimeOfDay(
-                    hour: app.reminderMinutes ~/ 60,
-                    minute: app.reminderMinutes % 60,
-                  ).format(context),
+                  // Latin digits in every language (owner rule).
+                  '${(app.reminderMinutes ~/ 60).toString().padLeft(2, '0')}:'
+                  '${(app.reminderMinutes % 60).toString().padLeft(2, '0')}',
                   style: theme.textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),

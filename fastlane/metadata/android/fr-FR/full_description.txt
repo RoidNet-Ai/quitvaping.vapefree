@@ -39,3 +39,7 @@ Tes données pour arrêter la vape restent sur ton téléphone. L'application en
 Assistance et questions : info@roidnet.com
 
 Cette appli est un outil d'aide personnelle. Elle ne donne pas de conseil médical. Parles-en à un médecin si tu as besoin d'aide pour arrêter la nicotine.
+
+This app is not a medical device and does not diagnose, treat, cure, or prevent any medical condition.
+Privacy Policy: https://roidnet.com/links/app-privacy.html
+Terms of Use (EULA): https://roidnet.com/links/app-terms.html

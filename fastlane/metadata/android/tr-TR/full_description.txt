@@ -51,3 +51,7 @@ Bırakma zamanını belirle, tetikleyicilerini öğren, istekleri yen ve vapesiz
 Destek ve sorular için: info@roidnet.com
 
 Bu uygulama bir kendi kendine yardım aracıdır. Tıbbi tavsiye vermez. Nikotini bırakmak için yardıma ihtiyacın varsa bir doktorla konuş.
+
+This app is not a medical device and does not diagnose, treat, cure, or prevent any medical condition.
+Privacy Policy: https://roidnet.com/links/app-privacy.html
+Terms of Use (EULA): https://roidnet.com/links/app-terms.html

@@ -22,7 +22,7 @@ String formatMoney(BuildContext context, double value, String currencyCode) {
   final c = Currency.byCode(currencyCode);
   final digits = value >= 100 ? 0 : 2;
   final n = NumberFormat.decimalPatternDigits(
-    locale: lang,
+    locale: 'en', // Latin digits in every language (owner rule)
     decimalDigits: digits,
   ).format(value);
   final sym = lang == 'ar' ? (_arSymbols[c.code] ?? c.symbol) : c.symbol;
@@ -31,7 +31,7 @@ String formatMoney(BuildContext context, double value, String currencyCode) {
 
 String formatCount(BuildContext context, num value) {
   final lang = Localizations.localeOf(context).languageCode;
-  return NumberFormat.decimalPattern(lang).format(value);
+  return NumberFormat.decimalPattern('en').format(value); // Latin digits always
 }
 
 String two(int n) => n.toString().padLeft(2, '0');

@@ -181,6 +181,7 @@ class _ShellState extends ConsumerState<_Shell> {
           children: [
             const AdBanner(),
             NavigationBar(
+              height: 62,
               selectedIndex: shell.currentIndex,
               onDestinationSelected: (i) =>
                   shell.goBranch(i, initialLocation: i == shell.currentIndex),
