@@ -55,7 +55,11 @@ jobs:
           flutter test
           flutter build apk --release --target-platform android-x64 --dart-define=RC_ANDROID_KEY=$RC_ANDROID_KEY
           echo "== icon inside APK (owner rule) =="
-          unzip -l build/app/outputs/flutter-apk/app-release.apk | grep -E 'mipmap.*ic_launcher' || { echo "ICON MISSING IN APK"; exit 1; }
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          AAPT2=$(find "$ANDROID_HOME/build-tools" -name aapt2 | sort | tail -1)
+          ICON=$("$AAPT2" dump badging "$APK" | sed -n "s/.*icon='\([^']*\)'.*/\1/p" | head -1)
+          echo "badging icon: $ICON"
+          test -n "$ICON" && unzip -l "$APK" | grep -F "$ICON" || { echo "ICON MISSING IN APK"; unzip -l "$APK" | grep -iE 'png|webp' | head -20; exit 1; }
 
       - name: Enable KVM
         run: |
