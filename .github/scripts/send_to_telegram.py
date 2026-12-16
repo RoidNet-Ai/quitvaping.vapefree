@@ -99,7 +99,7 @@ async def send_to_telegram(
                 progress_last["p"] = bucket
                 print(f"   ⬆️  {pct}% ({sent // (1024 * 1024)} / {total // (1024 * 1024)} MB)")
 
-        await client.send_file(
+        sent = await client.send_file(
             entity=target,
             file=file_path,
             caption=caption[:1024],  # Telegram caption limit
@@ -107,7 +107,45 @@ async def send_to_telegram(
             progress_callback=progress,
             force_document=True,
         )
-        print("✅ Sent to Telegram!")
+        print(f"✅ Sent to Telegram! message_id={sent.id}")
+        # Owner rule: delete this app's old APKs so only the newest
+        # remains, then verify exactly one remains. The app marker is
+        # the caption token that looks like a repo/package name.
+        marker = next(
+            (w for w in caption.split() if '.' in w and not w.startswith('v')),
+            None,
+        )
+        if marker:
+            old_ids = []
+            async for msg in client.iter_messages(
+                target, from_user='me', limit=200
+            ):
+                if msg.id == sent.id or not msg.document:
+                    continue
+                name = ''
+                for attr in msg.document.attributes:
+                    name = getattr(attr, 'file_name', '') or name
+                text = msg.message or ''
+                if marker in text and name.lower().endswith('.apk'):
+                    old_ids.append(msg.id)
+            if old_ids:
+                await client.delete_messages(target, old_ids)
+                print(f"🗑️ Deleted {len(old_ids)} old APK(s): {old_ids}")
+            remaining = []
+            async for msg in client.iter_messages(
+                target, from_user='me', limit=200
+            ):
+                if not msg.document:
+                    continue
+                name = ''
+                for attr in msg.document.attributes:
+                    name = getattr(attr, 'file_name', '') or name
+                if marker in (msg.message or '') and name.lower().endswith('.apk'):
+                    remaining.append(msg.id)
+            print(f"APK_REMAINING marker={marker} ids={remaining}")
+            if remaining != [sent.id]:
+                print("❌ Expected only the newest APK to remain")
+                return 1
         return 0
     except Exception as e:  # noqa: BLE001
         print(f"❌ Telegram send failed: {e}")

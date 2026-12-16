@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 
 /// AdMob configuration. Real unit ids are used in release builds only;
 /// debug and profile builds use Google's official test ids.
-/// Only the banner format is used by the UI. The other unit ids are kept so
-/// adding a format later is a code change in one place.
+/// All five formats are used: banner, interstitial, app-open, native
+/// (own MediaView factory) and rewarded.
 class AdConfig {
   /// Off on web and under `flutter test`, where the SDK is unavailable.
   static final bool adsEnabled =

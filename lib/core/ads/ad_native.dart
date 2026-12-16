@@ -1,5 +1,4 @@
-import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
@@ -44,9 +43,9 @@ class _NativeLessonAdState extends ConsumerState<NativeLessonAd> {
     final ad = NativeAd(
       adUnitId: AdConfig.nativeUnitId,
       request: AdRequest(nonPersonalizedAds: adsNonPersonalized),
-      nativeTemplateStyle: NativeTemplateStyle(
-        templateType: TemplateType.small,
-      ),
+      // Own platform factory with a real MediaView for the main
+      // image/video asset and a visible Ad badge (owner rule).
+      factoryId: 'listTile',
       listener: NativeAdListener(
         onAdLoaded: (_) {
           if (mounted) setState(() => _loaded = true);
@@ -78,7 +77,13 @@ class _NativeLessonAdState extends ConsumerState<NativeLessonAd> {
     }
     final ad = _ad;
     if (ad == null || !_loaded) return const SizedBox.shrink();
-    // Small template can clip at 96; 120 gives it enough room.
-    return SizedBox(height: 120, width: double.infinity, child: AdWidget(ad: ad));
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: 300,
+        width: double.infinity,
+        child: AdWidget(ad: ad),
+      ),
+    );
   }
 }

@@ -27,3 +27,4 @@ Bu uygulama bir kendi kendine yardım aracıdır. Tıbbi tavsiye vermez. Nikotin
 
 Destek ve sorular için: info@roidnet.com
 Kullanım Koşulları: https://roidnet.com/links/app-terms.html
+Privacy Policy: https://roidnet.com/links/app-privacy.html

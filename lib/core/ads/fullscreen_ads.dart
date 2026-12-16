@@ -84,8 +84,9 @@ class FullScreenAds with WidgetsBindingObserver {
     if (_interstitialId.isEmpty ||
         _isPro() ||
         _loadingInterstitial ||
-        _interstitial != null)
+        _interstitial != null) {
       return;
+    }
     _loadingInterstitial = true;
     InterstitialAd.load(
       adUnitId: _interstitialId,
@@ -112,8 +113,9 @@ class FullScreenAds with WidgetsBindingObserver {
   }
 
   void _loadAppOpen() {
-    if (_appOpenId.isEmpty || _isPro() || _loadingAppOpen || _appOpen != null)
+    if (_appOpenId.isEmpty || _isPro() || _loadingAppOpen || _appOpen != null) {
       return;
+    }
     _loadingAppOpen = true;
     AppOpenAd.load(
       adUnitId: _appOpenId,

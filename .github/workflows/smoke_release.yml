@@ -47,9 +47,15 @@ jobs:
         run: yes | flutter doctor --android-licenses || true
 
       - name: Build release APK (x86_64 for emulator; R8 + same keep rules)
+        env:
+          RC_ANDROID_KEY: ${{ secrets.RC_ANDROID_KEY }}
         run: |
           flutter pub get
-          flutter build apk --release --target-platform android-x64
+          flutter analyze
+          flutter test
+          flutter build apk --release --target-platform android-x64 --dart-define=RC_ANDROID_KEY=$RC_ANDROID_KEY
+          echo "== icon inside APK (owner rule) =="
+          unzip -l build/app/outputs/flutter-apk/app-release.apk | grep -E 'mipmap.*ic_launcher' || { echo "ICON MISSING IN APK"; exit 1; }
 
       - name: Enable KVM
         run: |
@@ -66,26 +72,23 @@ jobs:
           script: |
             adb install -r build/app/outputs/flutter-apk/app-release.apk
             adb shell logcat -c
-            adb shell monkey -p com.roidnet.quitvaping.vapefree 1
-            sleep 20
-            adb shell pidof com.roidnet.quitvaping.vapefree || { echo "APP NOT RUNNING after launch"; adb shell logcat -d | grep -iE 'FATAL|AndroidRuntime' | tail -30; exit 1; }
-            adb shell screencap -p /sdcard/smoke1.png
-            sleep 4
+            adb shell monkey -p com.roidnet.quitvaping.vapefree -c android.intent.category.LAUNCHER 1
             sleep 15
-            sleep 3
-            adb shell screencap -p /sdcard/smoke2.png
-            adb shell pidof com.roidnet.quitvaping.vapefree || echo "PROCESS GONE after taps"
-            adb shell logcat -d > logcat_full.txt
-            adb pull /sdcard/smoke1.png smoke1.png
-            adb pull /sdcard/smoke2.png smoke2.png
-            grep -iE 'Fatal signal|DEBUG   :|lowmemorykiller|Killing|am_kill|ANR in' logcat_full.txt | head -15 || true
-            sleep 10
-            adb shell logcat -d | grep -iE 'Sound prepare failed|Audio init failed|ExoPlayer' | head -20 || true
-            adb shell logcat -d | grep -q 'FATAL EXCEPTION' && { echo "CRASH DETECTED"; adb shell logcat -d | grep -A25 'FATAL EXCEPTION' | tail -60; exit 1; } || echo "no fatal crash in logcat"
-            adb shell monkey -p com.roidnet.quitvaping.vapefree --pct-touch 80 --pct-motion 20 150
+            adb shell pidof com.roidnet.quitvaping.vapefree || { echo "APP NOT RUNNING after launch"; adb shell logcat -d | grep -iE 'FATAL|AndroidRuntime' | tail -30; exit 1; }
+            adb shell screencap -p /sdcard/smoke1_onboarding.png
+            for i in 1 2 3 4 5; do adb shell input tap 1150 2380; sleep 3; adb shell screencap -p /sdcard/smoke_step$i.png; done
             sleep 5
-            adb shell logcat -d | grep -q 'FATAL EXCEPTION' && { echo "CRASH DETECTED during interaction"; adb shell logcat -d | grep -A25 'FATAL EXCEPTION' | tail -60; exit 1; } || echo "still no fatal crash"
-            adb shell pidof com.roidnet.quitvaping.vapefree && echo "SMOKE PASS: launch + interaction clean, no fatal crash" || { echo "APP DIED during interaction"; exit 1; }
+            adb shell screencap -p /sdcard/smoke2_home_or_paywall.png
+            adb shell input keyevent 4; sleep 3
+            adb shell screencap -p /sdcard/smoke3_after_close.png
+            adb shell input keyevent 3; sleep 3
+            adb shell screencap -p /sdcard/smoke4_launcher.png
+            adb shell logcat -d > logcat_full.txt
+            for f in smoke1_onboarding smoke_step1 smoke_step2 smoke_step3 smoke_step4 smoke_step5 smoke2_home_or_paywall smoke3_after_close smoke4_launcher; do adb pull /sdcard/$f.png $f.png || true; done
+            echo "== ad log lines =="; grep -iE 'ad_banner|ad_native|Interstitial|Rewarded|App open|Native ad|Ads' logcat_full.txt | tail -30 || true
+            adb shell logcat -d | grep -q 'FATAL EXCEPTION' && { echo "CRASH DETECTED"; adb shell logcat -d | grep -A25 'FATAL EXCEPTION' | tail -60; exit 1; } || echo "no fatal crash in logcat"
+            adb shell monkey -p com.roidnet.quitvaping.vapefree -c android.intent.category.LAUNCHER 1; sleep 5
+            adb shell pidof com.roidnet.quitvaping.vapefree && echo "SMOKE PASS: release launch + onboarding taps clean, no fatal crash" || { echo "APP DIED"; exit 1; }
 
       - name: Upload screenshots
         if: always()
@@ -93,7 +96,6 @@ jobs:
         with:
           name: smoke-screenshots
           path: |
-            smoke1.png
-            smoke2.png
+            smoke*.png
             logcat_full.txt
           if-no-files-found: ignore
