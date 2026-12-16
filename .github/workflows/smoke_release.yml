@@ -80,7 +80,7 @@ jobs:
             sleep 15
             adb shell pidof com.roidnet.quitvaping.vapefree || { echo "APP NOT RUNNING after launch"; adb shell logcat -d | grep -iE 'FATAL|AndroidRuntime' | tail -30; exit 1; }
             adb shell screencap -p /sdcard/smoke1_onboarding.png
-            for i in 1 2 3 4 5; do adb shell input tap 1150 2380; sleep 3; adb shell screencap -p /sdcard/smoke_step$i.png; done
+            for i in 1 2 3 4 5; do adb shell input tap 930 2260; sleep 3; adb shell screencap -p /sdcard/smoke_step$i.png; done
             sleep 5
             adb shell screencap -p /sdcard/smoke2_home_or_paywall.png
             adb shell input keyevent 4; sleep 3
