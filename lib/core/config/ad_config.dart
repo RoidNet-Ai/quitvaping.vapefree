@@ -35,7 +35,7 @@ class AdConfig {
 
   static String get bannerUnitId {
     if (!kReleaseMode) {
-      return _testBannerIos;
+      return '';
     }
     return Platform.isIOS ? bannerIos : bannerAndroid;
   }
