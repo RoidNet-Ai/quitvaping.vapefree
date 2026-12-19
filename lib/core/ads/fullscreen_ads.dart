@@ -90,7 +90,7 @@ class FullScreenAds with WidgetsBindingObserver {
     _loadingInterstitial = true;
     InterstitialAd.load(
       adUnitId: _interstitialId,
-      request: const AdRequest(),
+      request: const AdRequest(nonPersonalizedAds: true),
       adLoadCallback: InterstitialAdLoadCallback(
         onAdLoaded: (ad) {
           _loadingInterstitial = false;
@@ -119,7 +119,7 @@ class FullScreenAds with WidgetsBindingObserver {
     _loadingAppOpen = true;
     AppOpenAd.load(
       adUnitId: _appOpenId,
-      request: const AdRequest(),
+      request: const AdRequest(nonPersonalizedAds: true),
       adLoadCallback: AppOpenAdLoadCallback(
         onAdLoaded: (ad) {
           _loadingAppOpen = false;
@@ -152,7 +152,7 @@ class FullScreenAds with WidgetsBindingObserver {
     _loadingRewarded = true;
     RewardedAd.load(
       adUnitId: _rewardedId,
-      request: const AdRequest(),
+      request: const AdRequest(nonPersonalizedAds: true),
       rewardedAdLoadCallback: RewardedAdLoadCallback(
         onAdLoaded: (ad) {
           _loadingRewarded = false;

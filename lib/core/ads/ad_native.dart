@@ -42,7 +42,7 @@ class _NativeLessonAdState extends ConsumerState<NativeLessonAd> {
     if (!mounted) return;
     final ad = NativeAd(
       adUnitId: AdConfig.nativeUnitId,
-      request: AdRequest(nonPersonalizedAds: adsNonPersonalized),
+      request: AdRequest(nonPersonalizedAds: true),
       // Own platform factory with a real MediaView for the main
       // image/video asset and a visible Ad badge (owner rule).
       factoryId: 'listTile',

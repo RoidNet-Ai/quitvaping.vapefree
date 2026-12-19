@@ -33,29 +33,25 @@ class AdConfig {
   static const String nativeIos = 'ca-app-pub-1953373847953177/7564340723';
   static const String appOpenIos = 'ca-app-pub-1953373847953177/1554621090';
 
-  // Google sample ids for debug builds.
-  static const String _testBannerAndroid =
-      'ca-app-pub-3940256099942544/6300978111';
-  static const String _testBannerIos = 'ca-app-pub-3940256099942544/2934735716';
-  static const String _testNativeAndroid =
-      'ca-app-pub-3940256099942544/2247696110';
-  static const String _testNativeIos =
-      'ca-app-pub-3940256099942544/3986624511';
-
   static String get bannerUnitId {
     if (!kReleaseMode) {
-      return Platform.isIOS ? _testBannerIos : _testBannerAndroid;
+      return _testBannerIos;
     }
     return Platform.isIOS ? bannerIos : bannerAndroid;
   }
 
   static String get nativeUnitId {
     if (!kReleaseMode) {
-      return Platform.isIOS ? _testNativeIos : _testNativeAndroid;
+      return '';
     }
     return Platform.isIOS ? nativeIos : nativeAndroid;
   }
 
   static const bool tagForChildDirectedTreatment = false;
   static const String maxAdContentRating = 'PG';
+
+  /// True only when a real unit id is configured for this build.
+  /// No test id is ever used as a fallback: without a real unit the app
+  /// shows no ads at all.
+  static bool get isConfigured => bannerUnitId.isNotEmpty;
 }

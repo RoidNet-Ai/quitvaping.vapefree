@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:app_tracking_transparency/app_tracking_transparency.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
@@ -13,22 +12,12 @@ import 'fullscreen_ads.dart';
 
 /// True when ads must be non-personalized: on iOS the user declined (or
 /// cannot grant) App Tracking Transparency.
-bool _nonPersonalized = false;
+bool _nonPersonalized = true;
 
 /// True when ad requests must be non-personalized (iOS ATT declined).
 bool get adsNonPersonalized => _nonPersonalized;
 
-/// iOS only: asks for tracking permission before the ads SDK starts.
-Future<void> _askTracking() async {
-  if (defaultTargetPlatform != TargetPlatform.iOS) return;
-  var status = await AppTrackingTransparency.trackingAuthorizationStatus;
-  if (status == TrackingStatus.notDetermined) {
-    // The system prompt only shows once the app is active.
-    await Future<void>.delayed(const Duration(milliseconds: 1200));
-    status = await AppTrackingTransparency.requestTrackingAuthorization();
-  }
-  _nonPersonalized = status != TrackingStatus.authorized;
-}
+
 
 /// Set from main: true while Pro or the remove-ads purchase is active.
 bool Function() adsSuppressed = () => false;
@@ -61,7 +50,7 @@ Future<void> initAds() async {
       return;
     }
     await enableTelemetry();
-    await _askTracking();
+
     await MobileAds.instance.updateRequestConfiguration(
       RequestConfiguration(
         maxAdContentRating: AdConfig.maxAdContentRating,
@@ -138,7 +127,7 @@ class _AdBannerState extends ConsumerState<AdBanner> {
     final ad = BannerAd(
       adUnitId: AdConfig.bannerUnitId,
       size: size,
-      request: AdRequest(nonPersonalizedAds: _nonPersonalized),
+      request: AdRequest(nonPersonalizedAds: true),
       listener: BannerAdListener(
         onAdLoaded: (_) {
           logAdDiagnostics('banner', 'loaded');
