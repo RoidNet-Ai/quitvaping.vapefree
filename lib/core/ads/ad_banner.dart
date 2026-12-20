@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,8 +15,6 @@ bool _nonPersonalized = true;
 
 /// True when ad requests must be non-personalized (iOS ATT declined).
 bool get adsNonPersonalized => _nonPersonalized;
-
-
 
 /// Set from main: true while Pro or the remove-ads purchase is active.
 bool Function() adsSuppressed = () => false;
@@ -61,27 +58,9 @@ Future<void> initAds() async {
     );
     await MobileAds.instance.initialize();
     FullScreenAds.instance.start(
-      interstitialId: !kReleaseMode
-          ? (defaultTargetPlatform == TargetPlatform.iOS
-                ? 'ca-app-pub-3940256099942544/4411468910'
-                : 'ca-app-pub-3940256099942544/1033173712')
-          : (defaultTargetPlatform == TargetPlatform.iOS
-                ? AdConfig.interstitialIos
-                : AdConfig.interstitialAndroid),
-      appOpenId: !kReleaseMode
-          ? (defaultTargetPlatform == TargetPlatform.iOS
-                ? 'ca-app-pub-3940256099942544/5575463023'
-                : 'ca-app-pub-3940256099942544/9257395921')
-          : (defaultTargetPlatform == TargetPlatform.iOS
-                ? AdConfig.appOpenIos
-                : AdConfig.appOpenAndroid),
-      rewardedId: !kReleaseMode
-          ? (defaultTargetPlatform == TargetPlatform.iOS
-                ? 'ca-app-pub-3940256099942544/1712485313'
-                : 'ca-app-pub-3940256099942544/5224354917')
-          : (defaultTargetPlatform == TargetPlatform.iOS
-                ? AdConfig.rewardedIos
-                : AdConfig.rewardedAndroid),
+      interstitialId: AdConfig.interstitialUnitId,
+      appOpenId: AdConfig.appOpenUnitId,
+      rewardedId: AdConfig.rewardedUnitId,
       isPro: () => adsSuppressed(),
     );
   } catch (e) {
@@ -134,8 +113,10 @@ class _AdBannerState extends ConsumerState<AdBanner> {
           if (mounted) setState(() {});
         },
         onAdFailedToLoad: (ad, error) {
-          logAdDiagnostics('banner',
-              'failed code=${error.code} domain=${error.domain}: ${error.message}');
+          logAdDiagnostics(
+            'banner',
+            'failed code=${error.code} domain=${error.domain}: ${error.message}',
+          );
           ad.dispose();
           if (mounted) setState(() => _ad = null);
           if (mounted && _attempts < _backoff.length) {

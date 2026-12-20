@@ -47,6 +47,58 @@ class AdConfig {
     return Platform.isIOS ? nativeIos : nativeAndroid;
   }
 
+  /// Proof builds (ADMOB_PROOF=true) may serve Google's public test units so the ad
+  /// path can be proven end to end. Both terms are compile-time constants, so a
+  /// release build cannot take this branch: it is compiled out.
+  static const bool proofMode =
+      bool.fromEnvironment('ADMOB_PROOF') && !kReleaseMode;
+
+  // Google's public test units. Reachable only through [proofMode]; nothing in a
+  // release build can see them.
+  static const String _proofInterstitialAndroid =
+      'ca-app-pub-3940256099942544/1033173712';
+  static const String _proofInterstitialIos =
+      'ca-app-pub-3940256099942544/4411468910';
+  static const String _proofAppOpenAndroid =
+      'ca-app-pub-3940256099942544/9257395921';
+  static const String _proofAppOpenIos =
+      'ca-app-pub-3940256099942544/5575463023';
+  static const String _proofRewardedAndroid =
+      'ca-app-pub-3940256099942544/5224354917';
+  static const String _proofRewardedIos =
+      'ca-app-pub-3940256099942544/1712485313';
+
+  /// Full-screen placements: a real id in release, a test unit in a proof build,
+  /// and empty otherwise so nothing is requested.
+  static String get interstitialUnitId => _full(
+    interstitialAndroid,
+    interstitialIos,
+    _proofInterstitialAndroid,
+    _proofInterstitialIos,
+  );
+
+  static String get appOpenUnitId =>
+      _full(appOpenAndroid, appOpenIos, _proofAppOpenAndroid, _proofAppOpenIos);
+
+  static String get rewardedUnitId => _full(
+    rewardedAndroid,
+    rewardedIos,
+    _proofRewardedAndroid,
+    _proofRewardedIos,
+  );
+
+  static String _full(
+    String android,
+    String ios,
+    String proofA,
+    String proofI,
+  ) {
+    final isIos = Platform.isIOS;
+    if (kReleaseMode) return isIos ? ios : android;
+    if (!proofMode) return '';
+    return isIos ? proofI : proofA;
+  }
+
   static const bool tagForChildDirectedTreatment = false;
   static const String maxAdContentRating = 'PG';
 
