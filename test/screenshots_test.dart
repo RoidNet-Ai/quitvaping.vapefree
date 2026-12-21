@@ -142,35 +142,38 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     if (name == 'stats' && lang == 'de') {
       // German splits "Widerstaende / n" inside the summary cards, and the
-      // distance from the chart title to the last badge row is a few pixels
-      // more than the frame holds. Pick the first scroll past the summary
-      // cards where neither the top edge nor the bottom edge falls inside a
-      // card, so the frame opens on a card boundary and closes on one.
+      // chart plus every badge row is taller than the frame. Open the frame on
+      // the chart card's top edge, then nudge it so the bottom edge lands on a
+      // badge row's bottom instead of cutting a card in half.
       final vh = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      final listFinder = find.byType(ListView).first;
       final list = find
-          .descendant(
-            of: find.byType(ListView).first,
-            matching: find.byType(Scrollable),
-          )
+          .descendant(of: listFinder, matching: find.byType(Scrollable))
           .first;
-      final viewTop = tester.getRect(find.byType(ListView).first).top;
-      final cards = find.byType(Card);
-      final rects = [
-        for (var i = 0; i < cards.evaluate().length; i++)
-          tester.getRect(cards.at(i)),
-      ];
-      bool inside(double y) => rects.any(
-        (r) => y > r.top - viewTop - 4 && y < r.bottom - viewTop + 4,
-      );
-      var target = 130.0;
-      for (var s = 130.0; s <= 420.0; s += 1) {
-        if (!inside(s) && !inside(s + vh)) {
-          target = s;
-          break;
+      final pos = tester.state<ScrollableState>(list).position;
+      final viewTop = tester.getRect(listFinder).top;
+      double bottomNear(double base) {
+        var best = double.infinity;
+        final cards = find.byType(Card);
+        for (var i = 0; i < cards.evaluate().length; i++) {
+          final b = tester.getRect(cards.at(i)).bottom - viewTop + pos.pixels;
+          final d = (b - (base + vh)).abs();
+          if (d < best.abs()) best = b - (base + vh);
         }
+        return best;
       }
-      debugPrint('stats $lang: scroll $target');
-      tester.state<ScrollableState>(list).position.jumpTo(target);
+
+      pos.jumpTo(0);
+      await tester.pumpAndSettle();
+      // the chart card is the fourth card: three summary tiles come first
+      final chartTop = tester.getRect(find.byType(Card).at(3)).top - viewTop;
+      pos.jumpTo(chartTop);
+      await tester.pumpAndSettle();
+      final delta = bottomNear(chartTop);
+      final target =
+          (delta.abs() <= 40) ? chartTop + delta : chartTop;
+      debugPrint('stats $lang: chartTop $chartTop delta $delta target $target');
+      pos.jumpTo(target);
       await tester.pumpAndSettle();
     }
     if (name == 'learn' || name == 'journal' || (name == 'stats' && lang != 'de')) {
