@@ -100,6 +100,7 @@ void main() {
     bool dark = false,
     bool billing = false,
     double? scroll,
+    int? tab,
   }) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
@@ -140,6 +141,12 @@ void main() {
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTouch;
     await tester.pump(const Duration(milliseconds: 100));
+    if (tab != null) {
+      // The lessons list runs past the frame, so its last row was sliced by
+      // the bottom edge; the exercises tab is a short list that ends clean.
+      await tester.tap(find.byType(Tab).at(tab));
+      await tester.pumpAndSettle();
+    }
     if (scroll != null) {
       await tester.drag(find.byType(ListView).first, Offset(0, -scroll));
       await tester.pumpAndSettle();
@@ -218,7 +225,7 @@ void main() {
       );
       testWidgets(
         'learn $l',
-        (t) => shot(t, 'learn', const LearnPage(), lang: lang),
+        (t) => shot(t, 'learn', const LearnPage(), lang: lang, tab: 1),
       );
       testWidgets(
         'taper $l',
