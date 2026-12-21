@@ -141,18 +141,39 @@ void main() {
         FocusHighlightStrategy.alwaysTouch;
     await tester.pump(const Duration(milliseconds: 100));
     if (name == 'stats' && lang == 'de') {
-      // German splits "Widerstaende / n" inside the summary cards, so the
-      // German stats capture starts below them.
+      // German splits "Widerstaende / n" inside the summary cards, and the
+      // distance from the chart title to the last badge row is a few pixels
+      // more than the frame holds. Pick the first scroll past the summary
+      // cards where neither the top edge nor the bottom edge falls inside a
+      // card, so the frame opens on a card boundary and closes on one.
+      final vh = tester.view.physicalSize.height / tester.view.devicePixelRatio;
       final list = find
           .descendant(
             of: find.byType(ListView).first,
             matching: find.byType(Scrollable),
           )
           .first;
-      tester.state<ScrollableState>(list).position.jumpTo(130);
+      final viewTop = tester.getRect(find.byType(ListView).first).top;
+      final cards = find.byType(Card);
+      final rects = [
+        for (var i = 0; i < cards.evaluate().length; i++)
+          tester.getRect(cards.at(i)),
+      ];
+      bool inside(double y) => rects.any(
+        (r) => y > r.top - viewTop - 4 && y < r.bottom - viewTop + 4,
+      );
+      var target = 130.0;
+      for (var s = 130.0; s <= 420.0; s += 1) {
+        if (!inside(s) && !inside(s + vh)) {
+          target = s;
+          break;
+        }
+      }
+      debugPrint('stats $lang: scroll $target');
+      tester.state<ScrollableState>(list).position.jumpTo(target);
       await tester.pumpAndSettle();
     }
-    if (name == 'learn' || name == 'journal' || name == 'stats') {
+    if (name == 'learn' || name == 'journal' || (name == 'stats' && lang != 'de')) {
       // These pages are taller than the frame, so the last row used to be
       // sliced by the bottom edge. Scroll forward by the distance that puts the
       // bottom of the first row that crosses the edge exactly on it: that row
