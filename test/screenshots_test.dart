@@ -142,17 +142,19 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
     if (name == 'learn') {
       // The lessons list is taller than the frame, so its last row was sliced
-      // by the bottom edge. Scroll by exactly the distance that puts the
-      // bottom of the twelfth row on the frame's bottom edge: that row is
-      // whole and the next one starts below the frame, in every language.
-      final t12 = Strings.table[lang]?[lessonKey(11, 'T')] ?? '';
-      final row = find
-          .ancestor(of: find.text(t12), matching: find.byType(ListTile))
-          .first;
+      // by the bottom edge. Scroll forward by the distance that puts the
+      // bottom of the first row that crosses the edge exactly on it: that row
+      // is whole and the next one starts below the frame, in every language.
       final vh = tester.view.physicalSize.height / tester.view.devicePixelRatio;
-      final dy = tester.getRect(row).bottom - vh;
-      // The first Scrollable on this page is the tab view's own pager, so the
-      // jump has to name the list's scrollable, not the first one found.
+      final tiles = find.byType(ListTile);
+      var dy = 0.0;
+      for (var i = 0; i < tiles.evaluate().length; i++) {
+        final bottom = tester.getRect(tiles.at(i)).bottom;
+        if (bottom > vh) {
+          dy = bottom - vh;
+          break;
+        }
+      }
       final list = find
           .descendant(
             of: find.byType(ListView).first,
@@ -160,9 +162,8 @@ void main() {
           )
           .first;
       final pos = tester.state<ScrollableState>(list).position;
-      debugPrint('learn $lang: row bottom ${tester.getRect(row).bottom}, '
-          'viewport $vh, dy $dy, pixels ${pos.pixels}');
-      pos.jumpTo(pos.pixels + (dy > 0 ? dy : 0));
+      debugPrint('learn $lang: dy $dy, pixels ${pos.pixels}');
+      pos.jumpTo(pos.pixels + dy);
       await tester.pumpAndSettle();
     }
     if (scroll != null) {
