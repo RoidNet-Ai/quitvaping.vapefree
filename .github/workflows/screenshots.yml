@@ -17,7 +17,20 @@ jobs:
         env:
           GENERATE_SCREENSHOTS: '1'
         run: flutter test test/screenshots_test.dart --update-goldens
+      - name: Record what was captured
+        run: |
+          mkdir -p test/goldens
+          cat > test/goldens/capture-meta.json <<EOF
+          {
+            "sha": "$GITHUB_SHA",
+            "version": "$(grep -m1 '^version:' pubspec.yaml | awk '{print $2}')",
+            "captured_at": "$(date -u +%Y-%m-%dT%H:%M:%SZ)",
+            "ref": "$GITHUB_REF_NAME",
+            "workflow": "screenshots.yml"
+          }
+          EOF
+          cat test/goldens/capture-meta.json
       - uses: actions/upload-artifact@v4
         with:
           name: app-screenshots
-          path: test/goldens/*.png
+          path: test/goldens/
