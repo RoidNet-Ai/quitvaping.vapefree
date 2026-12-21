@@ -181,11 +181,16 @@ void main() {
       final candidates = <double>[
         for (final b in bottoms) b - vh,
       ]..sort();
+      // No scroll keeps the chart card whole and closes on a card bottom: the
+      // card bottoms sit 126 apart and the frame is 844. So close the bottom
+      // in the gap below a badge row and let the top show a few pixels of the
+      // summary cards' padding, which carries no text.
       var target = chartTop;
       for (final c in candidates) {
-        if (c < summaryBottom + 2) continue;
-        if (c > chartTop + 60) break;
-        if (!cutsCard(c) && !cutsCard(c + vh)) {
+        final inGap = c + 5;
+        if (inGap < summaryBottom - 20) continue;
+        if (c > chartTop + 120) break;
+        if (!cutsCard(inGap)) {
           target = c;
           break;
         }
