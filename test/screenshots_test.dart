@@ -152,17 +152,6 @@ void main() {
           .first;
       final pos = tester.state<ScrollableState>(list).position;
       final viewTop = tester.getRect(listFinder).top;
-      double bottomNear(double base) {
-        var best = double.infinity;
-        final cards = find.byType(Card);
-        for (var i = 0; i < cards.evaluate().length; i++) {
-          final b = tester.getRect(cards.at(i)).bottom - viewTop + pos.pixels;
-          final d = (b - (base + vh)).abs();
-          if (d < best.abs()) best = b - (base + vh);
-        }
-        return best;
-      }
-
       pos.jumpTo(0);
       await tester.pumpAndSettle();
       // the chart card is the fourth card: three summary tiles come first
@@ -175,16 +164,35 @@ void main() {
       }
       pos.jumpTo(chartTop);
       await tester.pumpAndSettle();
-      final delta = bottomNear(chartTop);
-      // Two scrolls close the bottom on a badge row: this one, and the one
-      // `delta` earlier. The earlier one keeps the chart card whole, so take
-      // it when the frame still clears the summary cards.
-      final earlier = chartTop - delta;
-      final target = (delta > 0 && earlier >= summaryBottom + 2)
-          ? earlier
-          : (delta.abs() <= 40 ? chartTop + delta : chartTop);
+      // Card edges in list coordinates, measured where the badge rows are on
+      // screen so they are built.
+      final tops = <double>[];
+      final bottoms = <double>[];
+      for (var i = 0; i < cards.evaluate().length; i++) {
+        final r = tester.getRect(cards.at(i));
+        tops.add(r.top - viewTop + pos.pixels);
+        bottoms.add(r.bottom - viewTop + pos.pixels);
+      }
+      bool cutsCard(double y) => [
+        for (var i = 0; i < tops.length; i++)
+          if (y > tops[i] + 2 && y < bottoms[i] - 2) i,
+      ].isNotEmpty;
+      final edge = chartTop + vh;
+      final candidates = <double>[
+        for (final b in bottoms) b - vh,
+      ]..sort();
+      var target = chartTop;
+      for (final c in candidates) {
+        if (c < summaryBottom + 2) continue;
+        if (c > chartTop + 60) break;
+        if (!cutsCard(c) && !cutsCard(c + vh)) {
+          target = c;
+          break;
+        }
+      }
       debugPrint('stats $lang: chartTop $chartTop summaryBottom $summaryBottom '
-          'delta $delta earlier $earlier target $target');
+          'edge $edge candidates ${candidates.map((c) => c.toStringAsFixed(1)).join(",")} '
+          'target $target');
       pos.jumpTo(target);
       await tester.pumpAndSettle();
     }
