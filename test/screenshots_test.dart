@@ -179,7 +179,7 @@ void main() {
           'stats',
           const StatsPage(),
           lang: lang,
-          scroll: lang == 'de' ? 300 : null,
+          scroll: lang == 'de' ? 130 : null,
         ),
       );
       testWidgets(
