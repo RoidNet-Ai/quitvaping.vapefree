@@ -151,8 +151,15 @@ void main() {
           .first;
       final vh = tester.view.physicalSize.height / tester.view.devicePixelRatio;
       final dy = tester.getRect(row).bottom - vh;
-      final pos =
-          tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      // The first Scrollable on this page is the tab view's own pager, so the
+      // jump has to name the list's scrollable, not the first one found.
+      final list = find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final pos = tester.state<ScrollableState>(list).position;
       debugPrint('learn $lang: row bottom ${tester.getRect(row).bottom}, '
           'viewport $vh, dy $dy, pixels ${pos.pixels}');
       pos.jumpTo(pos.pixels + (dy > 0 ? dy : 0));
