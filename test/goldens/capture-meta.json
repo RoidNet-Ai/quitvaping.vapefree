@@ -1,0 +1,22 @@
+{
+ "app": "quitvaping.vapefree",
+ "source_commit": "2580e704ff6192ac3d87484f6340706fabfb87d4",
+ "workflow_run": "50924688541",
+ "version": "1.0.0+1",
+ "captured_at": "2026-12-21T23:25:47Z",
+ "device": "iPhone 13, 1170x2532 @3x (flutter golden)",
+ "captures": [
+  "journal",
+  "stats",
+  "learn"
+ ],
+ "locales": [
+  "ar",
+  "de",
+  "en",
+  "es",
+  "fr",
+  "tr"
+ ],
+ "note": "stats_de is captured scrolled 130dp past the summary cards; every other capture is at the top of its page."
+}
