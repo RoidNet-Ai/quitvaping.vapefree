@@ -166,13 +166,25 @@ void main() {
       pos.jumpTo(0);
       await tester.pumpAndSettle();
       // the chart card is the fourth card: three summary tiles come first
-      final chartTop = tester.getRect(find.byType(Card).at(3)).top - viewTop;
+      final cards = find.byType(Card);
+      final chartTop = tester.getRect(cards.at(3)).top - viewTop;
+      var summaryBottom = 0.0;
+      for (var i = 0; i < 3 && i < cards.evaluate().length; i++) {
+        final b = tester.getRect(cards.at(i)).bottom - viewTop;
+        if (b > summaryBottom) summaryBottom = b;
+      }
       pos.jumpTo(chartTop);
       await tester.pumpAndSettle();
       final delta = bottomNear(chartTop);
-      final target =
-          (delta.abs() <= 40) ? chartTop + delta : chartTop;
-      debugPrint('stats $lang: chartTop $chartTop delta $delta target $target');
+      // Two scrolls close the bottom on a badge row: this one, and the one
+      // `delta` earlier. The earlier one keeps the chart card whole, so take
+      // it when the frame still clears the summary cards.
+      final earlier = chartTop - delta;
+      final target = (delta > 0 && earlier >= summaryBottom + 2)
+          ? earlier
+          : (delta.abs() <= 40 ? chartTop + delta : chartTop);
+      debugPrint('stats $lang: chartTop $chartTop summaryBottom $summaryBottom '
+          'delta $delta earlier $earlier target $target');
       pos.jumpTo(target);
       await tester.pumpAndSettle();
     }
