@@ -140,16 +140,29 @@ void main() {
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTouch;
     await tester.pump(const Duration(milliseconds: 100));
-    if (name == 'learn') {
-      // The lessons list is taller than the frame, so its last row was sliced
-      // by the bottom edge. Scroll forward by the distance that puts the
+    if (name == 'stats' && lang == 'de') {
+      // German splits "Widerstaende / n" inside the summary cards, so the
+      // German stats capture starts below them.
+      final list = find
+          .descendant(
+            of: find.byType(ListView).first,
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      tester.state<ScrollableState>(list).position.jumpTo(130);
+      await tester.pumpAndSettle();
+    }
+    if (name == 'learn' || name == 'journal' || name == 'stats') {
+      // These pages are taller than the frame, so the last row used to be
+      // sliced by the bottom edge. Scroll forward by the distance that puts the
       // bottom of the first row that crosses the edge exactly on it: that row
       // is whole and the next one starts below the frame, in every language.
       final vh = tester.view.physicalSize.height / tester.view.devicePixelRatio;
-      final tiles = find.byType(ListTile);
+      final rows =
+          name == 'learn' ? find.byType(ListTile) : find.byType(Card);
       var dy = 0.0;
-      for (var i = 0; i < tiles.evaluate().length; i++) {
-        final bottom = tester.getRect(tiles.at(i)).bottom;
+      for (var i = 0; i < rows.evaluate().length; i++) {
+        final bottom = tester.getRect(rows.at(i)).bottom;
         if (bottom > vh) {
           dy = bottom - vh;
           break;
@@ -162,7 +175,7 @@ void main() {
           )
           .first;
       final pos = tester.state<ScrollableState>(list).position;
-      debugPrint('learn $lang: dy $dy, pixels ${pos.pixels}');
+      debugPrint('$name $lang: dy $dy, pixels ${pos.pixels}');
       pos.jumpTo(pos.pixels + dy);
       await tester.pumpAndSettle();
     }
@@ -205,7 +218,6 @@ void main() {
           'stats',
           const StatsPage(),
           lang: lang,
-          scroll: lang == 'de' ? 130 : null,
         ),
       );
       testWidgets(
