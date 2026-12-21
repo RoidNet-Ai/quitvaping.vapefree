@@ -100,7 +100,6 @@ void main() {
     bool dark = false,
     bool billing = false,
     double? scroll,
-    int? tab,
   }) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
@@ -141,10 +140,18 @@ void main() {
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTouch;
     await tester.pump(const Duration(milliseconds: 100));
-    if (tab != null) {
-      // The lessons list runs past the frame, so its last row was sliced by
-      // the bottom edge; the exercises tab is a short list that ends clean.
-      await tester.tap(find.byType(Tab).at(tab));
+    if (name == 'learn') {
+      // The lessons list is taller than the frame, so its last row was sliced
+      // by the bottom edge. Scroll by exactly the distance that puts the
+      // bottom of the twelfth row on the frame's bottom edge: that row is
+      // whole and the next one starts below the frame, in every language.
+      final t12 = Strings.table[lang]?[lessonKey(11, 'T')] ?? '';
+      final row = find
+          .ancestor(of: find.text(t12), matching: find.byType(ListTile))
+          .first;
+      final vh = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      final dy = tester.getRect(row).bottom - vh;
+      await tester.drag(find.byType(ListView).first, Offset(0, -dy));
       await tester.pumpAndSettle();
     }
     if (scroll != null) {
@@ -225,7 +232,7 @@ void main() {
       );
       testWidgets(
         'learn $l',
-        (t) => shot(t, 'learn', const LearnPage(), lang: lang, tab: 1),
+        (t) => shot(t, 'learn', const LearnPage(), lang: lang),
       );
       testWidgets(
         'taper $l',
