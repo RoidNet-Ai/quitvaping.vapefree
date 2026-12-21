@@ -99,6 +99,7 @@ void main() {
     required String lang,
     bool dark = false,
     bool billing = false,
+    double? scroll,
   }) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3.0;
@@ -139,8 +140,8 @@ void main() {
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTouch;
     await tester.pump(const Duration(milliseconds: 100));
-    if (name == 'home_goal') {
-      await tester.drag(find.byType(ListView).first, const Offset(0, -760));
+    if (scroll != null) {
+      await tester.drag(find.byType(ListView).first, Offset(0, -scroll));
       await tester.pumpAndSettle();
     }
     await expectLater(
@@ -171,11 +172,19 @@ void main() {
       );
       testWidgets(
         'stats $l',
-        (t) => shot(t, 'stats', const StatsPage(), lang: lang),
+        // German splits "Widerstaende / n" inside the summary cards, so the
+        // German stats capture starts below them and shows chart + triggers.
+        (t) => shot(
+          t,
+          'stats',
+          const StatsPage(),
+          lang: lang,
+          scroll: lang == 'de' ? 300 : null,
+        ),
       );
       testWidgets(
         'home_goal $l',
-        (t) => shot(t, 'home_goal', const HomePage(), lang: lang),
+        (t) => shot(t, 'home_goal', const HomePage(), lang: lang, scroll: 760),
       );
       testWidgets(
         'home_dark $l',
