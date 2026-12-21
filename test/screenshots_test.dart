@@ -151,7 +151,11 @@ void main() {
           .first;
       final vh = tester.view.physicalSize.height / tester.view.devicePixelRatio;
       final dy = tester.getRect(row).bottom - vh;
-      await tester.drag(find.byType(ListView).first, Offset(0, -dy));
+      final pos =
+          tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+      debugPrint('learn $lang: row bottom ${tester.getRect(row).bottom}, '
+          'viewport $vh, dy $dy, pixels ${pos.pixels}');
+      pos.jumpTo(pos.pixels + (dy > 0 ? dy : 0));
       await tester.pumpAndSettle();
     }
     if (scroll != null) {
