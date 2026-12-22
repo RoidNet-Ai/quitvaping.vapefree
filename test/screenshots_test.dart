@@ -140,12 +140,12 @@ void main() {
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTouch;
     await tester.pump(const Duration(milliseconds: 100));
-    if (name == 'stats') {
-      // The stats page is taller than the frame, so a frame has to give
-      // somewhere. Prefer a scroll where neither the top nor the bottom edge
-      // falls inside a card or a line of text. If there is none, open on a
-      // clean top edge and let the last card run past the bottom edge, which
-      // reads as more content rather than as a sliced layout.
+    if (name == 'journal' || name == 'learn' || name == 'stats') {
+      // All three list screens are taller than the frame, so a frame has to
+      // give somewhere. Measure every card, every list row and every line of
+      // text top and bottom, then take the first scroll where neither the top
+      // nor the bottom edge falls inside one. A list always has a gap within a
+      // row or two of the edge, so this costs nothing.
       final listFinder = find.byType(ListView).first;
       final list = find
           .descendant(of: listFinder, matching: find.byType(Scrollable))
@@ -155,7 +155,11 @@ void main() {
       final vh = tester.getRect(listFinder).height;
       List<Rect> grab() {
         final out = <Rect>[];
-        for (final f in [find.byType(Card), find.byType(Text)]) {
+        for (final f in [
+          find.byType(Card),
+          find.byType(ListTile),
+          find.byType(Text),
+        ]) {
           for (var i = 0; i < f.evaluate().length; i++) {
             final r = tester.getRect(f.at(i));
             out.add(Rect.fromLTRB(r.left, r.top - viewTop + pos.pixels,
@@ -165,7 +169,7 @@ void main() {
         return out;
       }
 
-      // build every child once, top and bottom, so nothing is unmeasured
+      // every child built once at both ends of the list before measuring
       pos.jumpTo(pos.maxScrollExtent);
       await tester.pumpAndSettle();
       final rects = grab();
@@ -176,9 +180,9 @@ void main() {
           !rects.any((r) => y > r.top + 1 && y < r.bottom - 1);
 
       var minS = 0.0;
-      if (lang == 'de') {
+      if (name == 'stats' && lang == 'de') {
         // German splits "Widerstaende / n" inside the summary tiles, so the
-        // German frame starts below them.
+        // German stats frame starts below them.
         final cards = find.byType(Card);
         for (var i = 0; i < 3 && i < cards.evaluate().length; i++) {
           final b = tester.getRect(cards.at(i)).bottom - viewTop;
@@ -196,36 +200,9 @@ void main() {
         }
       }
       final target = both >= 0 ? both : (topOnly >= 0 ? topOnly : minS);
-      debugPrint('stats $lang: minS $minS both $both topOnly $topOnly '
+      debugPrint('$name $lang: minS $minS both $both topOnly $topOnly '
           'target $target max ${pos.maxScrollExtent}');
       pos.jumpTo(target);
-      await tester.pumpAndSettle();
-    }
-    if (name == 'learn' || name == 'journal') {
-      // These pages are taller than the frame, so the last row used to be
-      // sliced by the bottom edge. Scroll forward by the distance that puts the
-      // bottom of the first row that crosses the edge exactly on it: that row
-      // is whole and the next one starts below the frame, in every language.
-      final vh = tester.view.physicalSize.height / tester.view.devicePixelRatio;
-      final rows =
-          name == 'learn' ? find.byType(ListTile) : find.byType(Card);
-      var dy = 0.0;
-      for (var i = 0; i < rows.evaluate().length; i++) {
-        final bottom = tester.getRect(rows.at(i)).bottom;
-        if (bottom > vh) {
-          dy = bottom - vh;
-          break;
-        }
-      }
-      final list = find
-          .descendant(
-            of: find.byType(ListView).first,
-            matching: find.byType(Scrollable),
-          )
-          .first;
-      final pos = tester.state<ScrollableState>(list).position;
-      debugPrint('$name $lang: dy $dy, pixels ${pos.pixels}');
-      pos.jumpTo(pos.pixels + dy);
       await tester.pumpAndSettle();
     }
     if (scroll != null) {
