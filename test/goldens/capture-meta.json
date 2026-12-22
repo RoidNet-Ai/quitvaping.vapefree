@@ -1,22 +1,22 @@
 {
- "app": "quitvaping.vapefree",
- "source_commit": "70808c3d1aa27f6812b37b7978bcb775368057c5",
- "workflow_run": "50931363491",
- "version": "1.1.1+11",
- "captured_at": "2026-12-22T00:05:44Z",
- "device": "iPhone 13, 1170x2532 @3x (flutter golden)",
- "captures": [
-  "journal",
-  "stats",
-  "learn"
- ],
- "locales": [
-  "ar",
-  "de",
-  "en",
-  "es",
-  "fr",
-  "tr"
- ],
- "note": "journal, stats and learn are framed by measuring every card and line of text: the stats shot takes the first scroll whose top and bottom edges both land in a gap (natural page start where that is clean), journal and learn close on a row boundary. German stats starts below the summary cards."
+  "app": "quitvaping.vapefree",
+  "source_commit": "15649cb293830c8a4831bbd32209c5556afc2874",
+  "workflow_run": "50935582842",
+  "version": "1.1.1+11",
+  "captured_at": "2026-12-22T00:05:44Z",
+  "device": "iPhone 13, 1170x2532 @3x (flutter golden)",
+  "captures": [
+    "journal",
+    "stats",
+    "learn"
+  ],
+  "locales": [
+    "ar",
+    "de",
+    "en",
+    "es",
+    "fr",
+    "tr"
+  ],
+  "note": "journal, stats and learn are framed by measuring every card and line of text: the stats shot takes the first scroll whose top and bottom edges both land in a gap (natural page start where that is clean), journal and learn close on a row boundary. German stats starts below the summary cards."
 }
