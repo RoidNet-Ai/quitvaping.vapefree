@@ -156,18 +156,20 @@ void main() {
       final rows = <Rect>[];   // card and row boxes, never text
       final rects = <Rect>[];  // everything, text included
       void grab() {
-        for (final f in [
-          find.byType(Card),
-          find.byType(ListTile),
-          find.byType(Text),
-        ]) {
+        for (final f in [find.byType(Card), find.byType(ListTile)]) {
           for (var i = 0; i < f.evaluate().length; i++) {
             final r = tester.getRect(f.at(i));
             final box = Rect.fromLTRB(r.left, r.top - viewTop + pos.pixels,
                 r.right, r.bottom - viewTop + pos.pixels);
             rects.add(box);
-            if (f != find.byType(Text)) rows.add(box);
+            rows.add(box);
           }
+        }
+        final texts = find.byType(Text);
+        for (var i = 0; i < texts.evaluate().length; i++) {
+          final r = tester.getRect(texts.at(i));
+          rects.add(Rect.fromLTRB(r.left, r.top - viewTop + pos.pixels,
+              r.right, r.bottom - viewTop + pos.pixels));
         }
       }
 
@@ -215,6 +217,10 @@ void main() {
           if (rects.any((r) => s > r.top - 2 && s < r.bottom + 2)) continue;
           final edge = s + vh;
           if (!rows.any((r) => (r.bottom - edge).abs() <= 8)) continue;
+          // nothing may straddle the edge: that is a clipped line
+          if (rects.any((r) => r.top < edge - 2 && r.bottom > edge + 2)) {
+            continue;
+          }
           var clear = 9999.0;
           for (final r in rects) {
             if (r.bottom <= edge && edge - r.bottom < clear) {
