@@ -200,6 +200,9 @@ void main() {
           for (final e in f.evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),
       ];
+      bool cleanIn(List<Rect> rs, double y) =>
+          !rs.any((r) => y > r.top - 3 && y < r.bottom + 3);
+
       // How much of a line of text the floating button covers: zero means
       // the button sits over empty space and every word reads whole.
       double fabViolation(List<Rect> texts, double s) {
