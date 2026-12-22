@@ -153,8 +153,9 @@ void main() {
       final pos = tester.state<ScrollableState>(list).position;
       final viewTop = tester.getRect(listFinder).top;
       final vh = tester.getRect(listFinder).height;
-      List<Rect> grab() {
-        final out = <Rect>[];
+      final rows = <Rect>[];   // card and row boxes, never text
+      final rects = <Rect>[];  // everything, text included
+      void grab() {
         for (final f in [
           find.byType(Card),
           find.byType(ListTile),
@@ -162,20 +163,21 @@ void main() {
         ]) {
           for (var i = 0; i < f.evaluate().length; i++) {
             final r = tester.getRect(f.at(i));
-            out.add(Rect.fromLTRB(r.left, r.top - viewTop + pos.pixels,
-                r.right, r.bottom - viewTop + pos.pixels));
+            final box = Rect.fromLTRB(r.left, r.top - viewTop + pos.pixels,
+                r.right, r.bottom - viewTop + pos.pixels);
+            rects.add(box);
+            if (f != find.byType(Text)) rows.add(box);
           }
         }
-        return out;
       }
 
       // every child built once at both ends of the list before measuring
       pos.jumpTo(pos.maxScrollExtent);
       await tester.pumpAndSettle();
-      final rects = grab();
+      grab();
       pos.jumpTo(0);
       await tester.pumpAndSettle();
-      rects.addAll(grab());
+      grab();
       // Three pixels of clearance, not zero: an edge that lands exactly on a
       // glyph's bottom still clips it.
       bool clean(double y) =>
@@ -208,8 +210,8 @@ void main() {
         for (var s = minS; s <= pos.maxScrollExtent; s += 1) {
           if (rects.any((r) => s > r.top && s < r.bottom)) continue;
           final edge = s + vh;
-          if (rects.any(
-              (r) => (r.bottom - edge).abs() <= 1.5 && r.height > 20)) {
+          // the row's own bottom edge, not a line of text inside it
+          if (rows.any((r) => (r.bottom - edge).abs() <= 3)) {
             both = s;
             break;
           }
