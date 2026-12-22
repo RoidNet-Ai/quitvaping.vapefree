@@ -155,7 +155,7 @@ void main() {
       final vh = tester.getRect(listFinder).height;
       final rows = <Rect>[];   // card and row boxes, never text
       final rects = <Rect>[];  // everything, text included
-      void grabInto(List<Rect> rl, List<Rect> rw) {
+      void grabInto(List<Rect> rl, List<Rect> rw, List<Rect> rt) {
         // Only what scrolls with the list: the app bar and the floating button
         // sit still on screen, so their screen position is not a content
         // position and would land a phantom box wherever the list was.
@@ -177,11 +177,31 @@ void main() {
         }
         final texts = find.descendant(of: listFinder, matching: find.byType(Text));
         for (final e in texts.evaluate()) {
-          rl.add(content(e));
+          final box = content(e);
+          rl.add(box);
+          rt.add(box);
         }
       }
 
-      void grab() => grabInto(rects, rows);
+      void grab() => grabInto(rects, rows, <Rect>[]);
+
+      // The floating button stays put while the list scrolls under it, so a
+      // line of text that ends up beneath it reads as a truncated word even
+      // when it clears the frame edge. Its rect is in screen coordinates.
+      final overlays = <Rect>[
+        for (final f in [
+          find.byType(FloatingActionButton),
+          find.byType(SnackBar),
+          find.byType(MaterialBanner),
+        ])
+          for (final e in f.evaluate())
+            tester.getRect(find.byElementPredicate((x) => x == e)),
+      ];
+      bool clearOfOverlays(List<Rect> texts, double s) => !texts.any((r) {
+            final screen = Rect.fromLTRB(r.left, r.top - s + viewTop, r.right,
+                r.bottom - s + viewTop);
+            return overlays.any((o) => screen.overlaps(o.inflate(2)));
+          });
 
       bool cleanIn(List<Rect> rs, double y) =>
           !rs.any((r) => y > r.top - 3 && y < r.bottom + 3);
@@ -210,6 +230,7 @@ void main() {
       }
       var topOnly = -1.0;
       var both = -1.0;
+      var backup = -1.0;
       // A lazy list only builds the rows near where it is, so a scroll that
       // looked clear from the two ends can still cut a card that was never
       // built. Re-measure at the candidate itself before trusting it.
@@ -220,8 +241,11 @@ void main() {
         pos.jumpTo(s);
         await tester.pumpAndSettle();
         final here = <Rect>[];
-        grabInto(here, <Rect>[]);
+        final hereText = <Rect>[];
+        grabInto(here, <Rect>[], hereText);
         if (!cleanIn(here, s) || !cleanIn(here, s + vh)) continue;
+        if (backup < 0) backup = s;
+        if (!clearOfOverlays(hereText, s)) continue;
         both = s;
         break;
       }
@@ -264,6 +288,37 @@ void main() {
           }
         }
         debugPrint('$name $lang fallback: rowHits $rowHits straddles $straddles');
+      }
+      // A row that ends on the frame can still run under the floating button.
+      // Where it does, take the next row boundary whose text clears it.
+      if (both >= 0) {
+        pos.jumpTo(both);
+        await tester.pumpAndSettle();
+        final t = <Rect>[];
+        grabInto(<Rect>[], <Rect>[], t);
+        if (!clearOfOverlays(t, both)) {
+          var tried = 0;
+          var found = -1.0;
+          for (var s = minS; s <= pos.maxScrollExtent && tried < 40; s += 1) {
+            final edge = s + vh;
+            if (!rows.any((r) => (r.bottom - edge).abs() <= 3)) continue;
+            tried++;
+            pos.jumpTo(s);
+            await tester.pumpAndSettle();
+            final rs = <Rect>[];
+            final tx = <Rect>[];
+            grabInto(rs, <Rect>[], tx);
+            if (!cleanIn(rs, s)) continue;
+            if (!clearOfOverlays(tx, s)) continue;
+            found = s;
+            break;
+          }
+          if (found >= 0) {
+            both = found;
+          } else if (backup >= 0) {
+            both = backup;
+          }
+        }
       }
       final target = both >= 0 ? both : (topOnly >= 0 ? topOnly : minS);
       debugPrint('$name $lang: minS $minS both $both topOnly $topOnly '
