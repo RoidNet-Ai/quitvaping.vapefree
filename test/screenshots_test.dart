@@ -145,8 +145,9 @@ void main() {
       // chart plus every badge row is taller than the frame. Open the frame on
       // the chart card's top edge, then nudge it so the bottom edge lands on a
       // badge row's bottom instead of cutting a card in half.
-      final vh = tester.view.physicalSize.height / tester.view.devicePixelRatio;
+      // The list's own height, not the screen's: the app bar takes the top.
       final listFinder = find.byType(ListView).first;
+      final vh = tester.getRect(listFinder).height;
       final list = find
           .descendant(of: listFinder, matching: find.byType(Scrollable))
           .first;
@@ -187,10 +188,9 @@ void main() {
       // summary cards' padding, which carries no text.
       var target = chartTop;
       for (final c in candidates) {
-        final inGap = c + 5;
-        if (inGap < summaryBottom - 20) continue;
-        if (c > chartTop + 120) break;
-        if (!cutsCard(inGap)) {
+        if (c < summaryBottom + 2) continue;
+        if (c > chartTop + 60) break;
+        if (!cutsCard(c) && !cutsCard(c + vh)) {
           target = c;
           break;
         }
