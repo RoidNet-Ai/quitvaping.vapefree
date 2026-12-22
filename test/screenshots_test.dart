@@ -140,68 +140,68 @@ void main() {
     FocusManager.instance.highlightStrategy =
         FocusHighlightStrategy.alwaysTouch;
     await tester.pump(const Duration(milliseconds: 100));
-    if (name == 'stats' && lang == 'de') {
-      // German splits "Widerstaende / n" inside the summary cards, and the
-      // chart plus every badge row is taller than the frame. Open the frame on
-      // the chart card's top edge, then nudge it so the bottom edge lands on a
-      // badge row's bottom instead of cutting a card in half.
-      // The list's own height, not the screen's: the app bar takes the top.
+    if (name == 'stats') {
+      // The stats page is taller than the frame, so a frame has to give
+      // somewhere. Prefer a scroll where neither the top nor the bottom edge
+      // falls inside a card or a line of text. If there is none, open on a
+      // clean top edge and let the last card run past the bottom edge, which
+      // reads as more content rather than as a sliced layout.
       final listFinder = find.byType(ListView).first;
-      final vh = tester.getRect(listFinder).height;
       final list = find
           .descendant(of: listFinder, matching: find.byType(Scrollable))
           .first;
       final pos = tester.state<ScrollableState>(list).position;
       final viewTop = tester.getRect(listFinder).top;
+      final vh = tester.getRect(listFinder).height;
+      List<Rect> grab() {
+        final out = <Rect>[];
+        for (final f in [find.byType(Card), find.byType(Text)]) {
+          for (var i = 0; i < f.evaluate().length; i++) {
+            final r = tester.getRect(f.at(i));
+            out.add(Rect.fromLTRB(r.left, r.top - viewTop + pos.pixels,
+                r.right, r.bottom - viewTop + pos.pixels));
+          }
+        }
+        return out;
+      }
+
+      // build every child once, top and bottom, so nothing is unmeasured
+      pos.jumpTo(pos.maxScrollExtent);
+      await tester.pumpAndSettle();
+      final rects = grab();
       pos.jumpTo(0);
       await tester.pumpAndSettle();
-      // the chart card is the fourth card: three summary tiles come first
-      final cards = find.byType(Card);
-      final chartTop = tester.getRect(cards.at(3)).top - viewTop;
-      var summaryBottom = 0.0;
-      for (var i = 0; i < 3 && i < cards.evaluate().length; i++) {
-        final b = tester.getRect(cards.at(i)).bottom - viewTop;
-        if (b > summaryBottom) summaryBottom = b;
+      rects.addAll(grab());
+      bool clean(double y) =>
+          !rects.any((r) => y > r.top + 1 && y < r.bottom - 1);
+
+      var minS = 0.0;
+      if (lang == 'de') {
+        // German splits "Widerstaende / n" inside the summary tiles, so the
+        // German frame starts below them.
+        final cards = find.byType(Card);
+        for (var i = 0; i < 3 && i < cards.evaluate().length; i++) {
+          final b = tester.getRect(cards.at(i)).bottom - viewTop;
+          if (b + 2 > minS) minS = b + 2;
+        }
       }
-      pos.jumpTo(chartTop);
-      await tester.pumpAndSettle();
-      // Card edges in list coordinates, measured where the badge rows are on
-      // screen so they are built.
-      final tops = <double>[];
-      final bottoms = <double>[];
-      for (var i = 0; i < cards.evaluate().length; i++) {
-        final r = tester.getRect(cards.at(i));
-        tops.add(r.top - viewTop + pos.pixels);
-        bottoms.add(r.bottom - viewTop + pos.pixels);
-      }
-      bool cutsCard(double y) => [
-        for (var i = 0; i < tops.length; i++)
-          if (y > tops[i] + 2 && y < bottoms[i] - 2) i,
-      ].isNotEmpty;
-      final edge = chartTop + vh;
-      final candidates = <double>[
-        for (final b in bottoms) b - vh,
-      ]..sort();
-      // No scroll keeps the chart card whole and closes on a card bottom: the
-      // card bottoms sit 126 apart and the frame is 844. So close the bottom
-      // in the gap below a badge row and let the top show a few pixels of the
-      // summary cards' padding, which carries no text.
-      var target = chartTop;
-      for (final c in candidates) {
-        if (c < summaryBottom + 2) continue;
-        if (c > chartTop + 60) break;
-        if (!cutsCard(c) && !cutsCard(c + vh)) {
-          target = c;
+      var topOnly = -1.0;
+      var both = -1.0;
+      for (var s = minS; s <= pos.maxScrollExtent; s += 1) {
+        if (!clean(s)) continue;
+        if (topOnly < 0) topOnly = s;
+        if (clean(s + vh)) {
+          both = s;
           break;
         }
       }
-      debugPrint('stats $lang: chartTop $chartTop summaryBottom $summaryBottom '
-          'edge $edge candidates ${candidates.map((c) => c.toStringAsFixed(1)).join(",")} '
-          'target $target');
+      final target = both >= 0 ? both : (topOnly >= 0 ? topOnly : minS);
+      debugPrint('stats $lang: minS $minS both $both topOnly $topOnly '
+          'target $target max ${pos.maxScrollExtent}');
       pos.jumpTo(target);
       await tester.pumpAndSettle();
     }
-    if (name == 'learn' || name == 'journal' || (name == 'stats' && lang != 'de')) {
+    if (name == 'learn' || name == 'journal') {
       // These pages are taller than the frame, so the last row used to be
       // sliced by the bottom edge. Scroll forward by the distance that puts the
       // bottom of the first row that crosses the edge exactly on it: that row
