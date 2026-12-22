@@ -201,6 +201,20 @@ void main() {
           break;
         }
       }
+      if (both < 0) {
+        // Rows with no gap between them (the lessons list) have no clean
+        // bottom edge anywhere, so end the frame on a row's own bottom edge
+        // instead, which is still a whole row.
+        for (var s = minS; s <= pos.maxScrollExtent; s += 1) {
+          if (rects.any((r) => s > r.top && s < r.bottom)) continue;
+          final edge = s + vh;
+          if (rects.any(
+              (r) => (r.bottom - edge).abs() <= 1.5 && r.height > 20)) {
+            both = s;
+            break;
+          }
+        }
+      }
       final target = both >= 0 ? both : (topOnly >= 0 ? topOnly : minS);
       debugPrint('$name $lang: minS $minS both $both topOnly $topOnly '
           'target $target max ${pos.maxScrollExtent}');
