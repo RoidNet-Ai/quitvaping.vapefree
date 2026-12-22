@@ -1,9 +1,9 @@
 {
  "app": "quitvaping.vapefree",
- "source_commit": "1823eaab9ced0cdff6391896706872f65eb8a732",
- "workflow_run": "50928026890",
+ "source_commit": "70808c3d1aa27f6812b37b7978bcb775368057c5",
+ "workflow_run": "50931363491",
  "version": "1.1.1+11",
- "captured_at": "2026-12-21T23:45:36Z",
+ "captured_at": "2026-12-22T00:05:44Z",
  "device": "iPhone 13, 1170x2532 @3x (flutter golden)",
  "captures": [
   "journal",
@@ -18,5 +18,5 @@
   "fr",
   "tr"
  ],
- "note": "journal, stats and learn are scrolled so the frame ends on a whole row in every language; German stats starts below the summary cards first. Every other capture is at the top of its page."
+ "note": "journal, stats and learn are framed by measuring every card and line of text: the stats shot takes the first scroll whose top and bottom edges both land in a gap (natural page start where that is clean), journal and learn close on a row boundary. German stats starts below the summary cards."
 }
