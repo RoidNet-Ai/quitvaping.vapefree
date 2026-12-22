@@ -207,13 +207,23 @@ void main() {
         // Rows with no gap between them (the lessons list) have no clean
         // bottom edge anywhere, so end the frame on a row's own bottom edge
         // instead, which is still a whole row.
+        // Among the scrolls whose bottom edge sits on a row's bottom, take the
+        // one that leaves the most room between the last line of text and the
+        // edge, so the row ends at the frame without any line being clipped.
+        var bestClear = -1.0;
         for (var s = minS; s <= pos.maxScrollExtent; s += 1) {
-          if (rects.any((r) => s > r.top && s < r.bottom)) continue;
+          if (rects.any((r) => s > r.top - 2 && s < r.bottom + 2)) continue;
           final edge = s + vh;
-          // the row's own bottom edge, not a line of text inside it
-          if (rows.any((r) => (r.bottom - edge).abs() <= 3)) {
+          if (!rows.any((r) => (r.bottom - edge).abs() <= 8)) continue;
+          var clear = 9999.0;
+          for (final r in rects) {
+            if (r.bottom <= edge && edge - r.bottom < clear) {
+              clear = edge - r.bottom;
+            }
+          }
+          if (clear > bestClear) {
+            bestClear = clear;
             both = s;
-            break;
           }
         }
       }
