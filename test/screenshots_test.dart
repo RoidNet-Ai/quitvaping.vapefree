@@ -176,8 +176,10 @@ void main() {
       pos.jumpTo(0);
       await tester.pumpAndSettle();
       rects.addAll(grab());
+      // Three pixels of clearance, not zero: an edge that lands exactly on a
+      // glyph's bottom still clips it.
       bool clean(double y) =>
-          !rects.any((r) => y > r.top + 1 && y < r.bottom - 1);
+          !rects.any((r) => y > r.top - 3 && y < r.bottom + 3);
 
       var minS = 0.0;
       if (name == 'stats' && lang == 'de') {
