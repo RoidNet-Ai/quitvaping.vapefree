@@ -269,19 +269,6 @@ void main() {
           both = s;
         }
       }
-      if (bestViol > 0) {
-        // A frame that has to hide a word under the button reads as broken,
-        // while a list scrolled to its end reads as a real screen: the partial
-        // card is clipped by the app bar, not by the frame. Take the end when
-        // the button lands on empty space there.
-        pos.jumpTo(pos.maxScrollExtent);
-        await tester.pumpAndSettle();
-        final endText = <Rect>[];
-        grabInto(<Rect>[], <Rect>[], endText);
-        if (fabViolation(endText, pos.maxScrollExtent) <= 0) {
-          both = pos.maxScrollExtent;
-        }
-      }
       if (both < 0) {
         // Rows with no gap between them (the lessons list) have no clean
         // bottom edge anywhere, so end the frame on a row's own bottom edge
@@ -321,6 +308,19 @@ void main() {
           }
         }
         debugPrint('$name $lang fallback: rowHits $rowHits straddles $straddles');
+      }
+      if (bestViol > 0 && bestViol < double.infinity) {
+        // A frame that has to hide a word under the button reads as broken,
+        // while a list scrolled to its end reads as a real screen: the partial
+        // card is clipped by the app bar, not by the frame. Take the end when
+        // the button lands on empty space there.
+        pos.jumpTo(pos.maxScrollExtent);
+        await tester.pumpAndSettle();
+        final endText = <Rect>[];
+        grabInto(<Rect>[], <Rect>[], endText);
+        if (fabViolation(endText, pos.maxScrollExtent) <= 0) {
+          both = pos.maxScrollExtent;
+        }
       }
       final target = both >= 0 ? both : (topOnly >= 0 ? topOnly : minS);
       debugPrint('$name $lang: minS $minS both $both topOnly $topOnly '
