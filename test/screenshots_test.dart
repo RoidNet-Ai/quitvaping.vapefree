@@ -175,7 +175,10 @@ void main() {
             rw.add(box);
           }
         }
-        final texts = find.descendant(of: listFinder, matching: find.byType(Text));
+        // RichText is what paints a line, whether it came from a Text or
+        // from a styled paragraph built some other way.
+        final texts =
+            find.descendant(of: listFinder, matching: find.byType(RichText));
         for (final e in texts.evaluate()) {
           final box = content(e);
           rl.add(box);
@@ -197,17 +200,22 @@ void main() {
           for (final e in f.evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),
       ];
-      if (name == 'journal') {
-        debugPrint('OVL $lang count ${overlays.length} $overlays');
+      // How much of a line of text the floating button covers: zero means
+      // the button sits over empty space and every word reads whole.
+      double fabViolation(List<Rect> texts, double s) {
+        var worst = 0.0;
+        for (final r in texts) {
+          final screen = Rect.fromLTRB(r.left, r.top - s + viewTop, r.right,
+              r.bottom - s + viewTop);
+          for (final o in overlays) {
+            final hit = screen.intersect(o.inflate(2));
+            if (hit.width > 0 && hit.height > 0 && hit.height > worst) {
+              worst = hit.height;
+            }
+          }
+        }
+        return worst;
       }
-      bool clearOfOverlays(List<Rect> texts, double s) => !texts.any((r) {
-            final screen = Rect.fromLTRB(r.left, r.top - s + viewTop, r.right,
-                r.bottom - s + viewTop);
-            return overlays.any((o) => screen.overlaps(o.inflate(2)));
-          });
-
-      bool cleanIn(List<Rect> rs, double y) =>
-          !rs.any((r) => y > r.top - 3 && y < r.bottom + 3);
 
       // every child built once at both ends of the list before measuring
       pos.jumpTo(pos.maxScrollExtent);
@@ -233,7 +241,7 @@ void main() {
       }
       var topOnly = -1.0;
       var both = -1.0;
-      var backup = -1.0;
+      var bestViol = double.infinity;
       // A lazy list only builds the rows near where it is, so a scroll that
       // looked clear from the two ends can still cut a card that was never
       // built. Re-measure at the candidate itself before trusting it.
@@ -247,21 +255,15 @@ void main() {
         final hereText = <Rect>[];
         grabInto(here, <Rect>[], hereText);
         if (!cleanIn(here, s) || !cleanIn(here, s + vh)) continue;
-        if (backup < 0) backup = s;
-        if (!clearOfOverlays(hereText, s)) {
-          if (name == 'journal' && lang == 'tr' && s > 440 && s < 470) {
-            for (final r in hereText) {
-              final sc = Rect.fromLTRB(
-                  r.left, r.top - s + viewTop, r.right, r.bottom - s + viewTop);
-              if (overlays.any((o) => sc.overlaps(o.inflate(2)))) {
-                debugPrint('OVL tr s $s text $sc');
-              }
-            }
-          }
-          continue;
+        final viol = fabViolation(hereText, s);
+        if (viol <= 0) {
+          both = s;
+          break;
         }
-        both = s;
-        break;
+        if (viol < bestViol) {
+          bestViol = viol;
+          both = s;
+        }
       }
       if (both < 0) {
         // Rows with no gap between them (the lessons list) have no clean
@@ -302,37 +304,6 @@ void main() {
           }
         }
         debugPrint('$name $lang fallback: rowHits $rowHits straddles $straddles');
-      }
-      // A row that ends on the frame can still run under the floating button.
-      // Where it does, take the next row boundary whose text clears it.
-      if (both >= 0) {
-        pos.jumpTo(both);
-        await tester.pumpAndSettle();
-        final t = <Rect>[];
-        grabInto(<Rect>[], <Rect>[], t);
-        if (!clearOfOverlays(t, both)) {
-          var tried = 0;
-          var found = -1.0;
-          for (var s = minS; s <= pos.maxScrollExtent && tried < 40; s += 1) {
-            final edge = s + vh;
-            if (!rows.any((r) => (r.bottom - edge).abs() <= 3)) continue;
-            tried++;
-            pos.jumpTo(s);
-            await tester.pumpAndSettle();
-            final rs = <Rect>[];
-            final tx = <Rect>[];
-            grabInto(rs, <Rect>[], tx);
-            if (!cleanIn(rs, s)) continue;
-            if (!clearOfOverlays(tx, s)) continue;
-            found = s;
-            break;
-          }
-          if (found >= 0) {
-            both = found;
-          } else if (backup >= 0) {
-            both = backup;
-          }
-        }
       }
       final target = both >= 0 ? both : (topOnly >= 0 ? topOnly : minS);
       debugPrint('$name $lang: minS $minS both $both topOnly $topOnly '
