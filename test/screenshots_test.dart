@@ -197,6 +197,9 @@ void main() {
           for (final e in f.evaluate())
             tester.getRect(find.byElementPredicate((x) => x == e)),
       ];
+      if (name == 'journal') {
+        debugPrint('OVL $lang count ${overlays.length} $overlays');
+      }
       bool clearOfOverlays(List<Rect> texts, double s) => !texts.any((r) {
             final screen = Rect.fromLTRB(r.left, r.top - s + viewTop, r.right,
                 r.bottom - s + viewTop);
@@ -245,7 +248,18 @@ void main() {
         grabInto(here, <Rect>[], hereText);
         if (!cleanIn(here, s) || !cleanIn(here, s + vh)) continue;
         if (backup < 0) backup = s;
-        if (!clearOfOverlays(hereText, s)) continue;
+        if (!clearOfOverlays(hereText, s)) {
+          if (name == 'journal' && lang == 'tr' && s > 440 && s < 470) {
+            for (final r in hereText) {
+              final sc = Rect.fromLTRB(
+                  r.left, r.top - s + viewTop, r.right, r.bottom - s + viewTop);
+              if (overlays.any((o) => sc.overlaps(o.inflate(2)))) {
+                debugPrint('OVL tr s $s text $sc');
+              }
+            }
+          }
+          continue;
+        }
         both = s;
         break;
       }
