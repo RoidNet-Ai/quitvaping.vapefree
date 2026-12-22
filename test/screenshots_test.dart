@@ -155,7 +155,7 @@ void main() {
       final vh = tester.getRect(listFinder).height;
       final rows = <Rect>[];   // card and row boxes, never text
       final rects = <Rect>[];  // everything, text included
-      void grab() {
+      void grabInto(List<Rect> rl, List<Rect> rw) {
         // Only what scrolls with the list: the app bar and the floating button
         // sit still on screen, so their screen position is not a content
         // position and would land a phantom box wherever the list was.
@@ -171,15 +171,20 @@ void main() {
         ]) {
           for (final e in f.evaluate()) {
             final box = content(e);
-            rects.add(box);
-            rows.add(box);
+            rl.add(box);
+            rw.add(box);
           }
         }
         final texts = find.descendant(of: listFinder, matching: find.byType(Text));
         for (final e in texts.evaluate()) {
-          rects.add(content(e));
+          rl.add(content(e));
         }
       }
+
+      void grab() => grabInto(rects, rows);
+
+      bool cleanIn(List<Rect> rs, double y) =>
+          !rs.any((r) => y > r.top - 3 && y < r.bottom + 3);
 
       // every child built once at both ends of the list before measuring
       pos.jumpTo(pos.maxScrollExtent);
@@ -205,13 +210,20 @@ void main() {
       }
       var topOnly = -1.0;
       var both = -1.0;
+      // A lazy list only builds the rows near where it is, so a scroll that
+      // looked clear from the two ends can still cut a card that was never
+      // built. Re-measure at the candidate itself before trusting it.
       for (var s = minS; s <= pos.maxScrollExtent; s += 1) {
         if (!clean(s)) continue;
         if (topOnly < 0) topOnly = s;
-        if (clean(s + vh)) {
-          both = s;
-          break;
-        }
+        if (!clean(s + vh)) continue;
+        pos.jumpTo(s);
+        await tester.pumpAndSettle();
+        final here = <Rect>[];
+        grabInto(here, <Rect>[]);
+        if (!cleanIn(here, s) || !cleanIn(here, s + vh)) continue;
+        both = s;
+        break;
       }
       if (both < 0) {
         // Rows with no gap between them (the lessons list) have no clean
