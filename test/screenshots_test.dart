@@ -156,20 +156,28 @@ void main() {
       final rows = <Rect>[];   // card and row boxes, never text
       final rects = <Rect>[];  // everything, text included
       void grab() {
-        for (final f in [find.byType(Card), find.byType(ListTile)]) {
-          for (var i = 0; i < f.evaluate().length; i++) {
-            final r = tester.getRect(f.at(i));
-            final box = Rect.fromLTRB(r.left, r.top - viewTop + pos.pixels,
-                r.right, r.bottom - viewTop + pos.pixels);
+        // Only what scrolls with the list: the app bar and the floating button
+        // sit still on screen, so their screen position is not a content
+        // position and would land a phantom box wherever the list was.
+        Rect content(Element e) {
+          final r = tester.getRect(find.byElementPredicate((x) => x == e));
+          return Rect.fromLTRB(r.left, r.top - viewTop + pos.pixels, r.right,
+              r.bottom - viewTop + pos.pixels);
+        }
+
+        for (final f in [
+          find.descendant(of: listFinder, matching: find.byType(Card)),
+          find.descendant(of: listFinder, matching: find.byType(ListTile)),
+        ]) {
+          for (final e in f.evaluate()) {
+            final box = content(e);
             rects.add(box);
             rows.add(box);
           }
         }
-        final texts = find.byType(Text);
-        for (var i = 0; i < texts.evaluate().length; i++) {
-          final r = tester.getRect(texts.at(i));
-          rects.add(Rect.fromLTRB(r.left, r.top - viewTop + pos.pixels,
-              r.right, r.bottom - viewTop + pos.pixels));
+        final texts = find.descendant(of: listFinder, matching: find.byType(Text));
+        for (final e in texts.evaluate()) {
+          rects.add(content(e));
         }
       }
 
@@ -232,6 +240,18 @@ void main() {
             both = s;
           }
         }
+      }
+      if (both < 0) {
+        var rowHits = 0, straddles = 0;
+        for (var s = minS; s <= pos.maxScrollExtent; s += 1) {
+          final edge = s + vh;
+          if (!rows.any((r) => (r.bottom - edge).abs() <= 3)) continue;
+          rowHits++;
+          if (rects.any((r) => r.top < edge - 2 && r.bottom > edge + 2)) {
+            straddles++;
+          }
+        }
+        debugPrint('$name $lang fallback: rowHits $rowHits straddles $straddles');
       }
       final target = both >= 0 ? both : (topOnly >= 0 ? topOnly : minS);
       debugPrint('$name $lang: minS $minS both $both topOnly $topOnly '
