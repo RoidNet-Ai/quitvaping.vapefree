@@ -1,7 +1,7 @@
 {
   "app": "quitvaping.vapefree",
-  "source_commit": "602a2fce4fba6c93ce5116891a7961128b540226",
-  "workflow_run": "50937929963",
+  "source_commit": "a6b9ee3509bb743bdc4ad5421bfef1aea788b7fc",
+  "workflow_run": "50939380038",
   "version": "1.1.1+11",
   "captured_at": "2026-12-22T00:05:44Z",
   "device": "iPhone 13, 1170x2532 @3x (flutter golden)",
