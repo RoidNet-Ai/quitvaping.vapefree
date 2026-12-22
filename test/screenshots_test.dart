@@ -260,6 +260,7 @@ void main() {
         if (!cleanIn(here, s) || !cleanIn(here, s + vh)) continue;
         final viol = fabViolation(hereText, s);
         if (viol <= 0) {
+          bestViol = 0;
           both = s;
           break;
         }
