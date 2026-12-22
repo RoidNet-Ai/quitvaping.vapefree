@@ -216,7 +216,7 @@ void main() {
         for (var s = minS; s <= pos.maxScrollExtent; s += 1) {
           if (rects.any((r) => s > r.top - 2 && s < r.bottom + 2)) continue;
           final edge = s + vh;
-          if (!rows.any((r) => (r.bottom - edge).abs() <= 8)) continue;
+          if (!rows.any((r) => (r.bottom - edge).abs() <= 3)) continue;
           // nothing may straddle the edge: that is a clipped line
           if (rects.any((r) => r.top < edge - 2 && r.bottom > edge + 2)) {
             continue;
