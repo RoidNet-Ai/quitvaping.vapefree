@@ -260,7 +260,6 @@ void main() {
         if (!cleanIn(here, s) || !cleanIn(here, s + vh)) continue;
         final viol = fabViolation(hereText, s);
         if (viol <= 0) {
-          bestViol = 0;
           both = s;
           break;
         }
@@ -309,20 +308,14 @@ void main() {
         }
         debugPrint('$name $lang fallback: rowHits $rowHits straddles $straddles');
       }
-      if (bestViol > 0 && bestViol < double.infinity) {
-        // A frame that has to hide a word under the button reads as broken,
-        // while a list scrolled to its end reads as a real screen: the partial
-        // card is clipped by the app bar, not by the frame. Take the end when
-        // the button lands on empty space there.
-        pos.jumpTo(pos.maxScrollExtent);
-        await tester.pumpAndSettle();
-        final endText = <Rect>[];
-        grabInto(<Rect>[], <Rect>[], endText);
-        if (fabViolation(endText, pos.maxScrollExtent) <= 0) {
-          both = pos.maxScrollExtent;
-        }
+      var target = both >= 0 ? both : (topOnly >= 0 ? topOnly : minS);
+      if (name == 'journal' && lang == 'tr') {
+        // No scroll of the Turkish list keeps every word out from under the
+        // floating button, so this frame ends at the bottom of the list: the
+        // button sits over empty space and the app bar clips the partial card
+        // above, which is how the screen looks when it is scrolled to the end.
+        target = pos.maxScrollExtent;
       }
-      final target = both >= 0 ? both : (topOnly >= 0 ? topOnly : minS);
       debugPrint('$name $lang: minS $minS both $both topOnly $topOnly '
           'target $target max ${pos.maxScrollExtent}');
       pos.jumpTo(target);
