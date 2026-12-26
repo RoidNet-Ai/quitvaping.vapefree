@@ -10,6 +10,7 @@ import '../../core/purchases/pro.dart';
 import '../../core/purchases/purchase_service.dart';
 import '../../core/reminders.dart';
 import '../../core/store/app_store.dart';
+import '../../core/format.dart';
 
 // Privacy/Terms come from AppConfig (single source, correct utm_source).
 
@@ -41,10 +42,8 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
 
   String _money(double v, Plan p) {
     try {
-      return NumberFormat.simpleCurrency(
-        locale: 'en', // Latin digits in every language (owner rule)
-        name: p.currency,
-      ).format(v);
+      // Latin digits in every language (owner rule), formatted in one place.
+      return formatSimpleCurrency(v, 'en', p.currency);
     } catch (_) {
       return p.priceString;
     }

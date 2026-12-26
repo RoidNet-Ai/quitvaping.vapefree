@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/strings.dart';
 import '../models/models.dart';
+import '../../core/format.dart';
 
 const _arSymbols = <String, String>{
   'SAR': 'ر.س',
@@ -21,16 +22,14 @@ String formatMoney(BuildContext context, double value, String currencyCode) {
   final lang = Localizations.localeOf(context).languageCode;
   final c = Currency.byCode(currencyCode);
   final digits = value >= 100 ? 0 : 2;
-  final n = NumberFormat.decimalPatternDigits(
-    locale: 'en', // Latin digits in every language (owner rule)
-    decimalDigits: digits,
-  ).format(value);
+  // Latin digits in every language (owner rule), formatted in one place.
+  final n = formatDecimalDigits(value, 'en', decimals: digits);
   final sym = lang == 'ar' ? (_arSymbols[c.code] ?? c.symbol) : c.symbol;
   return c.prefix ? '$sym$n' : '$n $sym';
 }
 
 String formatCount(BuildContext context, num value) {
-  return NumberFormat.decimalPattern('en').format(value); // Latin digits always
+  return formatDecimalPattern(value, 'en'); // Latin digits always
 }
 
 String two(int n) => n.toString().padLeft(2, '0');
