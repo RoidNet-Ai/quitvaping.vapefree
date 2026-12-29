@@ -9,11 +9,11 @@ import '../firebase/firebase_init.dart';
 import '../purchases/pro.dart';
 import 'fullscreen_ads.dart';
 
-/// True when ads must be non-personalized: on iOS the user declined (or
-/// cannot grant) App Tracking Transparency.
+/// Ads are always non-personalized. The app does not track users and
+/// never requests App Tracking Transparency.
 bool _nonPersonalized = true;
 
-/// True when ad requests must be non-personalized (iOS ATT declined).
+/// True when ad requests must be non-personalized (always).
 bool get adsNonPersonalized => _nonPersonalized;
 
 /// Set from main: true while Pro or the remove-ads purchase is active.

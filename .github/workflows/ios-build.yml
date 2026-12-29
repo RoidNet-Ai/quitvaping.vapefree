@@ -1,13 +1,18 @@
 name: iOS build
 on:
   workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload to App Store Connect after IPA verification
+        type: boolean
+        default: true
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
   ios:
-    runs-on: macos-latest
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       BUNDLE_ID: com.roidnet.quitvaping.vapefree
@@ -103,3 +108,59 @@ jobs:
           name: ipa
           path: build/ios/ipa/*.ipa
           retention-days: 3
+
+      - name: Verify IPA no ATT, privacy manifest, identity
+        run: |
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          echo "IPA=$IPA"
+          rm -rf "$RUNNER_TEMP/ipa_check"; unzip -q "$IPA" -d "$RUNNER_TEMP/ipa_check"
+          APP=$(ls -d "$RUNNER_TEMP"/ipa_check/Payload/*.app | head -1)
+          echo "APP=$APP"
+          plutil -p "$APP/Info.plist" | grep -E "CFBundleShortVersionString|CFBundleVersion|CFBundleIdentifier" || true
+          python3 - "$APP" <<'PY'
+          import os,plistlib,sys,glob
+          app=sys.argv[1]
+          info=plistlib.load(open(os.path.join(app,"Info.plist"),"rb"))
+          print("bundle",info.get("CFBundleIdentifier"),"version",info.get("CFBundleShortVersionString"),"build",info.get("CFBundleVersion"))
+          assert info.get("CFBundleIdentifier")=="com.roidnet.quitvaping.vapefree"
+          assert "NSUserTrackingUsageDescription" not in info, "tracking key in Info.plist"
+          for f in glob.glob(os.path.join(app,"*.lproj","InfoPlist.strings")):
+              raw=open(f,"rb").read()
+              assert b"NSUserTrackingUsageDescription" not in raw, f
+              print("clean",f)
+          man=plistlib.load(open(os.path.join(app,"PrivacyInfo.xcprivacy"),"rb"))
+          types=man.get("NSPrivacyCollectedDataTypes",[])
+          print("privacy types",len(types),"tracking",man.get("NSPrivacyTracking"),"domains",man.get("NSPrivacyTrackingDomains"))
+          assert man.get("NSPrivacyTracking")==False
+          assert not man.get("NSPrivacyTrackingDomains")
+          assert len(types)==9, len(types)
+          for x in types:
+              assert x.get("NSPrivacyCollectedDataTypeLinked")==False, x
+              assert x.get("NSPrivacyCollectedDataTypeTracking")==False, x
+          print("IPA_PRIVACY_OK 9 types Not Linked Tracking No, domains empty")
+          PY
+          echo "== linked frameworks (ATT must be absent) =="
+          otool -L "$APP/Runner" | tee "$RUNNER_TEMP/otool.txt"
+          if grep -q "AppTrackingTransparency" "$RUNNER_TEMP/otool.txt"; then echo "::error::AppTrackingTransparency still linked"; exit 1; fi
+          echo "IPA_NO_ATT_OK"
+      - name: Upload to App Store Connect
+        if: inputs.upload == true
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          test -n "$ASC_KEY_P8" || { echo "::error::ASC_KEY_P8 secret empty for this repo"; exit 1; }
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          python3 - <<'PY'
+          import os,base64
+          key=os.environ["ASC_KEY_P8"].strip()
+          if "BEGIN PRIVATE KEY" not in key:
+              try: key=base64.b64decode(key).decode()
+              except Exception: key=key.replace("\\n","\n")
+          path=os.path.expanduser("~/.appstoreconnect/private_keys/AuthKey_"+os.environ["ASC_KEY_ID"]+".p8")
+          open(path,"w").write(key if key.endswith("\n") else key+"\n")
+          os.chmod(path,0o600)
+          print("api key file written")
+          PY
+          IPA=$(ls build/ios/ipa/*.ipa | head -1)
+          xcrun altool --upload-app --type ios --file "$IPA" --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+          echo "UPLOAD_OK $IPA"
