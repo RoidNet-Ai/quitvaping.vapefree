@@ -1,0 +1,13 @@
+Hello App Review team,
+
+Thank you for the review of Quit Vaping Tracker: VapeFree 1.0 (3). We have addressed all three points in the new build:
+
+1. Guideline 2.1 - App Tracking Transparency: The app does not track users, so instead of adding a tracking prompt we removed App Tracking Transparency entirely. The app_tracking_transparency plugin and its framework linkage are removed, NSUserTrackingUsageDescription is removed from Info.plist and from every localized InfoPlist.strings file, the privacy manifest declares NSPrivacyTracking=false with no tracking domains, and every AdMob ad request is non-personalized (nonPersonalizedAds: true). No ATT prompt is expected on iPhone or iPad because no tracking takes place. This is also explained in the App Review Notes.
+
+2. Guideline 2.3.6 - Age rating: We corrected the age rating questionnaire. Alcohol, Tobacco or Drug Use or References is now set to Frequent, because the app is a quit-vaping tracker and frequently references vaping and nicotine use in order to help users quit.
+
+3. Guideline 3 - Pro Lifetime price: Yes, the Pro Lifetime price of $49.99 is intended. It is a one-time purchase that unlocks all Pro features permanently (all lessons, journal, savings goal, full taper plan, no ads). The price is shown clearly in the app before purchase.
+
+Please let us know if you need anything else.
+
+Thank you.
