@@ -110,4 +110,56 @@ void main() {
 
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
+
+  test('no ATT anywhere: plugin, localized text, manifest, back-to-exit', () {
+    final offenders = <String>[];
+    final pubspec = File('pubspec.yaml').readAsStringSync();
+    if (pubspec.contains('app_tracking_transparency')) {
+      offenders.add('pubspec.yaml: app_tracking_transparency plugin present');
+    }
+    final runner = Directory('ios/Runner');
+    if (runner.existsSync()) {
+      for (final f in runner.listSync(recursive: true).whereType<File>()) {
+        if (f.path.endsWith('InfoPlist.strings') &&
+            f.readAsStringSync().contains('NSUserTrackingUsageDescription')) {
+          offenders.add('${f.path}: NSUserTrackingUsageDescription');
+        }
+      }
+    }
+    final manifest = File('ios/Runner/PrivacyInfo.xcprivacy');
+    if (manifest.existsSync()) {
+      final m = manifest.readAsStringSync();
+      final types =
+          RegExp(r'<key>NSPrivacyCollectedDataType</key>').allMatches(m).length;
+      if (types != 9) {
+        offenders.add('PrivacyInfo.xcprivacy: $types collected types, want 9');
+      }
+      final linked = RegExp(
+              r'<key>NSPrivacyCollectedDataTypeLinked</key>\s*<true\s*/>')
+          .hasMatch(m);
+      final tracking = RegExp(
+              r'<key>NSPrivacyCollectedDataTypeTracking</key>\s*<true\s*/>')
+          .hasMatch(m);
+      if (linked || tracking) {
+        offenders.add('PrivacyInfo.xcprivacy: a type is Linked or Tracking');
+      }
+      final domains = RegExp(
+              r'<key>NSPrivacyTrackingDomains</key>\s*<array>([\s\S]*?)</array>')
+          .firstMatch(m);
+      if (domains != null && domains.group(1)!.contains('<string>')) {
+        offenders.add('PrivacyInfo.xcprivacy: tracking domains not empty');
+      }
+    }
+    // Android back on home = double-press to exit (Muhammad, 2026-12-29).
+    final app = File('lib/app.dart');
+    if (app.existsSync()) {
+      final src = app.readAsStringSync();
+      if (!src.contains('PopScope') ||
+          !src.contains('pressBackAgain') ||
+          !src.contains('Duration(seconds: 2)')) {
+        offenders.add('lib/app.dart: double-back-to-exit guard missing');
+      }
+    }
+    expect(offenders, isEmpty, reason: offenders.join('\n'));
+  });
 }
