@@ -119,17 +119,11 @@ for bp in sub.get('basePlans',[]):
     bp['regionalConfigs']=new_configs
     if conv.get('convertedOtherRegionsPrice') and bp.get('otherRegionsConfig'):
         bp['otherRegionsConfig']['price']=conv['convertedOtherRegionsPrice'].get('price',conv['convertedOtherRegionsPrice'])
-    if conv.get('regionVersion'):
-        bp['regionsVersion']=conv['regionVersion']
+    bp.pop('state',None)
+rv=(sub.get('regionsVersion') or {}).get('version') or conv.get('regionVersion') or '2026/01'
 mask=urllib.parse.quote('basePlans',safe='')
-s,d=play('PATCH',f'/subscriptions/{PLAY_ID}?updateMask={mask}',sub)
-print('PLAY patch',s,json.dumps(d)[:1200])
-if s>=400:
-    # retry with regionsVersion query param if required
-    rv=conv.get('regionVersion')
-    if rv:
-        s,d=play('PATCH',f'/subscriptions/{PLAY_ID}?updateMask={mask}&regionsVersion.version={urllib.parse.quote(str(rv))}',sub)
-        print('PLAY patch retry regionsVersion',s,json.dumps(d)[:1200])
+s,d=play('PATCH',f'/subscriptions/{PLAY_ID}?updateMask={mask}&regionsVersion.version={urllib.parse.quote(str(rv))}',sub)
+print('PLAY patch regionsVersion',rv,s,json.dumps(d)[:1200])
 play_after=play_welcome()
 
 # ---- Apply Apple: USA price point 14.99, equalized territories ----
@@ -139,14 +133,36 @@ points=d.get('data',[])
 match=[p for p in points if str(p['attributes'].get('customerPrice')) in ('14.99','14.990')]
 print('APPLE 14.99 points',[(p['id'],p['attributes']) for p in match])
 if match:
-    import datetime
-    start=(datetime.date.today()+datetime.timedelta(days=1)).isoformat()
-    body={'data':{'type':'subscriptionPrices','attributes':{'startDate':start,'preserveCurrentPrice':False},
-      'relationships':{'subscription':{'data':{'type':'subscriptions','id':APPLE_SUB}},
-                       'subscriptionPricePoint':{'data':{'type':'subscriptionPricePoints','id':match[0]['id']}},
-                       'territory':{'data':{'type':'territories','id':'USA'}}}}}
-    s,d=asc('POST','/v1/subscriptionPrices',body)
-    print('APPLE create price start',start,s,json.dumps(d)[:2000])
+    pp=match[0]
+    # equalizations with pagination
+    eq=[]; path=f"/v1/subscriptionPricePoints/{pp['id']}/equalizations?limit=200"
+    while path:
+        s,d=asc('GET',path)
+        print('APPLE equalizations page',s,len(d.get('data',[])))
+        if s>=400: print(json.dumps(d)[:1000]); break
+        eq+=d.get('data',[])
+        nxt=(d.get('links') or {}).get('next')
+        path=nxt.replace('https://api.appstoreconnect.apple.com','') if nxt else None
+    def ter_of(e):
+        t=(e.get('relationships',{}).get('territory',{}).get('data') or {}).get('id') or e['attributes'].get('territory')
+        if not t:
+            try:
+                pad='='*(-len(e['id'])%4)
+                t=json.loads(base64.urlsafe_b64decode(e['id']+pad)).get('t')
+            except Exception: t=None
+        return t
+    targets=[(pp,'USA')]+[(e,ter_of(e)) for e in eq if ter_of(e)]
+    print('APPLE price targets',len(targets))
+    ok=0; fails=[]
+    for epp,ter in targets:
+        body={'data':{'type':'subscriptionPrices','attributes':{'preserveCurrentPrice':False},
+          'relationships':{'subscription':{'data':{'type':'subscriptions','id':APPLE_SUB}},
+                           'subscriptionPricePoint':{'data':{'type':'subscriptionPricePoints','id':epp['id']}},
+                           'territory':{'data':{'type':'territories','id':ter}}}}}
+        s,d=asc('POST','/v1/subscriptionPrices',body)
+        if s<300: ok+=1
+        else: fails.append((ter,s,json.dumps(d)[:300]))
+    print('APPLE prices created',ok,'/',len(targets),'fails sample',fails[:5])
 else:
     print('APPLE BLOCKER no USA 14.99 price point; sample',[p['attributes'].get('customerPrice') for p in points[:10]])
 apple_state('AFTER'); rc_state('AFTER')
