@@ -14,8 +14,25 @@ const welcomeOfferingId = 'welcome';
 const removeAdsEntitlement = 'remove_ads';
 const removeAdsProductId = 'com.roidnet.quitvaping.remove_ads';
 
-/// Store product ids (set up later in the stores and RevenueCat):
-/// com.roidnet.quitvaping.pro_weekly / pro_monthly / pro_yearly / pro_lifetime.
+/// Exact store product ids, shipped in the binary and used as a direct
+/// StoreKit/Play fallback when an offering fetch returns nothing. Apple
+/// Guideline 2.1(b) (2026-12-30) said these products "could not be found in
+/// the submitted binary" when they only arrived via the offering fetch.
+const proWeeklyProductId = 'com.roidnet.quitvaping.pro_weekly';
+const proMonthlyProductId = 'com.roidnet.quitvaping.pro_monthly';
+const proYearlyProductId = 'com.roidnet.quitvaping.pro_yearly';
+const proYearlyWelcomeProductId = 'com.roidnet.quitvaping.pro_yearly_welcome';
+const proLifetimeProductId = 'com.roidnet.quitvaping.pro_lifetime';
+const proYearlyWelcomePlayProductId = 'com.roidnet.quitvaping.pro_yr_welcome';
+const allProductIds = <String>[
+  proWeeklyProductId,
+  proMonthlyProductId,
+  proYearlyProductId,
+  proYearlyWelcomeProductId,
+  proYearlyWelcomePlayProductId,
+  proLifetimeProductId,
+  removeAdsProductId,
+];
 enum PlanKind { weekly, monthly, yearly, lifetime, removeAds }
 
 /// One purchasable plan, already priced by the store in the user's currency.
@@ -117,6 +134,9 @@ class RevenueCatService implements PurchaseService {
 
   final String _key;
   bool _started = false;
+  Future<void>? _initFuture;
+  void Function(bool)? _onPro;
+  void Function(bool)? _onNoAds;
 
   @override
   bool get configured =>
@@ -136,27 +156,43 @@ class RevenueCatService implements PurchaseService {
   Future<void> init(
     void Function(bool pro) onPro, {
     void Function(bool noAds)? onNoAds,
-  }) async {
-    if (!configured || _started) {
-      onPro(false);
-      onNoAds?.call(false);
-      return;
-    }
-    try {
-      await Purchases.configure(PurchasesConfiguration(_key));
-      _started = true;
-      void apply(CustomerInfo i) {
-        onPro(_isPro(i));
-        onNoAds?.call(_hasNoAds(i));
-      }
+  }) {
+    _onPro = onPro;
+    _onNoAds = onNoAds;
+    return _ensureStarted();
+  }
 
-      Purchases.addCustomerInfoUpdateListener(apply);
-      apply(await Purchases.getCustomerInfo());
-    } catch (e) {
-      debugPrint('Purchases init failed: $e');
-      onPro(false);
-      onNoAds?.call(false);
+  /// Starts the SDK once; concurrent callers share the same future, and a
+  /// failed start can be retried by the next paywall open. The paywall must
+  /// never read plans before this completes (that race returned an empty
+  /// plan list that stayed cached for the reviewer).
+  Future<void> _ensureStarted() {
+    if (!configured) {
+      _onPro?.call(false);
+      _onNoAds?.call(false);
+      return Future.value();
     }
+    if (_started) return Future.value();
+    return _initFuture ??= () async {
+      try {
+        await Purchases.configure(PurchasesConfiguration(_key))
+            .timeout(const Duration(seconds: 20));
+        _started = true;
+        void apply(CustomerInfo i) {
+          _onPro?.call(_isPro(i));
+          _onNoAds?.call(_hasNoAds(i));
+        }
+        Purchases.addCustomerInfoUpdateListener(apply);
+        apply(await Purchases.getCustomerInfo()
+            .timeout(const Duration(seconds: 15)));
+      } catch (e) {
+        debugPrint('Purchases init failed: $e');
+        _started = false;
+        _initFuture = null;
+        _onPro?.call(false);
+        _onNoAds?.call(false);
+      }
+    }();
   }
 
   PlanKind? _kind(Package pkg) =>
@@ -190,40 +226,88 @@ class RevenueCatService implements PurchaseService {
     };
   }
 
+  Plan _planOf(StoreProduct p, PlanKind kind, Object raw) => Plan(
+        kind: kind,
+        id: p.identifier,
+        price: p.price,
+        priceString: p.priceString,
+        currency: p.currencyCode,
+        trialDays: _trialDays(p),
+        introPrice: _paidIntro(p)?.price,
+        introPriceString: _paidIntro(p)?.priceString,
+        raw: raw,
+      );
+
+  PlanKind? _kindOfProductId(String id) => switch (id) {
+        proWeeklyProductId => PlanKind.weekly,
+        proMonthlyProductId => PlanKind.monthly,
+        proYearlyProductId ||
+        proYearlyWelcomeProductId ||
+        proYearlyWelcomePlayProductId =>
+          PlanKind.yearly,
+        proLifetimeProductId => PlanKind.lifetime,
+        removeAdsProductId => PlanKind.removeAds,
+        _ => null,
+      };
+
   @override
   Future<List<Plan>> plans({String? offeringId}) async {
+    await _ensureStarted();
     if (!_started) return const [];
+    final welcome = offeringId == welcomeOfferingId;
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        final all = await Purchases.getOfferings()
+            .timeout(const Duration(seconds: 20));
+        final offering = offeringId == null ? all.current : all.all[offeringId];
+        final plans = <Plan>[
+          if (offering != null)
+            for (final pkg in offering.availablePackages)
+              if (_kind(pkg) case final kind?)
+                _planOf(pkg.storeProduct, kind, pkg),
+        ];
+        if (plans.isNotEmpty) return plans;
+      } catch (e) {
+        debugPrint('Offerings attempt $attempt failed: $e');
+      }
+      if (attempt < 2) {
+        await Future<void>.delayed(Duration(seconds: 2 * (attempt + 1)));
+      }
+    }
     try {
-      final all = await Purchases.getOfferings();
-      final offering = offeringId == null ? all.current : all.all[offeringId];
-      if (offering == null) return const [];
+      final ids = welcome
+          ? const [proYearlyWelcomeProductId, proYearlyWelcomePlayProductId]
+          : allProductIds;
+      final products = await Purchases.getProducts(ids)
+          .timeout(const Duration(seconds: 20));
+      final seen = <PlanKind>{};
       return [
-        for (final pkg in offering.availablePackages)
-          if (_kind(pkg) case final kind?)
-            Plan(
-              kind: kind,
-              id: pkg.storeProduct.identifier,
-              price: pkg.storeProduct.price,
-              priceString: pkg.storeProduct.priceString,
-              currency: pkg.storeProduct.currencyCode,
-              trialDays: _trialDays(pkg.storeProduct),
-              introPrice: _paidIntro(pkg.storeProduct)?.price,
-              introPriceString: _paidIntro(pkg.storeProduct)?.priceString,
-              raw: pkg,
-            ),
+        for (final p in products)
+          if (_kindOfProductId(p.identifier) case final kind?)
+            if (welcome ||
+                kind != PlanKind.yearly ||
+                p.identifier == proYearlyProductId)
+              if (seen.add(kind)) _planOf(p, kind, p),
       ];
     } catch (e) {
-      debugPrint('Offerings failed: $e');
+      debugPrint('Direct product fetch failed: $e');
       return const [];
     }
   }
 
   @override
   Future<PurchaseOutcome> buy(Plan plan) async {
+    await _ensureStarted();
     final pkg = plan.raw;
-    if (pkg is! Package) return PurchaseOutcome.failed;
+    if (pkg is! Package && pkg is! StoreProduct) {
+      return PurchaseOutcome.failed;
+    }
     try {
-      final r = await Purchases.purchase(PurchaseParams.package(pkg));
+      final r = await Purchases.purchase(
+        pkg is Package
+            ? PurchaseParams.package(pkg)
+            : PurchaseParams.storeProduct(pkg as StoreProduct),
+      );
       final ok = plan.kind == PlanKind.removeAds
           ? _hasNoAds(r.customerInfo)
           : _isPro(r.customerInfo);

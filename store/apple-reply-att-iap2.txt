@@ -1,0 +1,11 @@
+Hello App Review team,
+
+Thank you for the review of Quit Vaping Tracker: VapeFree 1.1.1 (12). We have addressed both points in the new build 1.1.1 (13):
+
+1. Guideline 2.1 - App Tracking Transparency: The app does not track users. It does not request App Tracking Transparency, contains no tracking usage description in any locale, its privacy manifest declares NSPrivacyTracking=false with no tracking domains, and every ad request is non-personalized. In this build we also updated the Google Mobile Ads SDK. No ATT prompt is expected on iPhone or iPad because no tracking takes place, and our App Privacy information declares no tracking (9 data types, all Not Linked to the user, Tracking: No).
+
+2. Guideline 2.1(b) - In-app purchases: All six products are implemented with StoreKit through RevenueCat and their exact identifiers are now in the binary: com.roidnet.quitvaping.pro_weekly, com.roidnet.quitvaping.pro_monthly, com.roidnet.quitvaping.pro_yearly, com.roidnet.quitvaping.pro_yearly_welcome, com.roidnet.quitvaping.pro_lifetime and com.roidnet.quitvaping.remove_ads. We also fixed a timing issue where the paywall could open before the purchase SDK finished starting and show no plans; the paywall now waits for the SDK, retries, and can fetch the products directly by identifier. Exact path: launch the app, tap Continue through the 5 onboarding steps, and the paywall opens with all plans and prices (Weekly $2.99, Monthly $4.99, Yearly $19.99, Lifetime $49.99, Remove Ads $1.99; closing that paywall shows the Yearly Welcome offer at $29.99). It is also reachable from Settings > Quit Vaping Pro. Selecting a plan and tapping the purchase button opens the StoreKit sheet to complete a sandbox purchase. No account or demo login is needed.
+
+Please let us know if you need anything else.
+
+Thank you.

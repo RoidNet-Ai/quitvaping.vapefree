@@ -162,4 +162,21 @@ void main() {
     }
     expect(offenders, isEmpty, reason: offenders.join('\n'));
   });
+
+  test('exact product ids shipped + direct fallback (Apple 2.1b)', () {
+    final src =
+        File('lib/core/purchases/purchase_service.dart').readAsStringSync();
+    for (final id in [
+      'com.roidnet.quitvaping.pro_weekly',
+      'com.roidnet.quitvaping.pro_monthly',
+      'com.roidnet.quitvaping.pro_yearly',
+      'com.roidnet.quitvaping.pro_yearly_welcome',
+      'com.roidnet.quitvaping.pro_lifetime',
+      'com.roidnet.quitvaping.remove_ads',
+    ]) {
+      expect(src, contains(id), reason: 'missing product id $id');
+    }
+    expect(src, contains('Purchases.getProducts'));
+    expect(src, contains('_ensureStarted'));
+  });
 }

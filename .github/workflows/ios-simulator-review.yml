@@ -1,0 +1,45 @@
+name: iOS simulator review flow quitvaping
+on: workflow_dispatch
+jobs:
+  sim:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - name: Boot iPhone simulator
+        run: |
+          xcrun simctl list devices available | head -40
+          UDID=$(xcrun simctl list devices available | grep -E 'iPhone 1[6-9]' | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+      - name: Add integration_test dev dependency
+        run: |
+          grep -q integration_test pubspec.yaml || sed -i '' 's/^dev_dependencies:/dev_dependencies:\n  integration_test:\n    sdk: flutter/' pubspec.yaml
+          flutter pub get
+      - name: Record + run review flow
+        run: |
+          mkdir -p evidence
+          xcrun simctl io "$UDID" recordVideo --codec=h264 evidence/review-flow.mp4 &
+          REC=$!
+          sleep 2
+          flutter test integration_test/review_flow_test.dart -d "$UDID" --dart-define=RC_IOS_KEY=$RC_IOS_KEY 2>&1 | tee evidence/test.log || true
+          sleep 2
+          kill -INT $REC || true
+          wait $REC || true
+          ls -la evidence; ls -la build 2>/dev/null | head
+          find . -name '*.png' -newer pubspec.yaml | head -20
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: review-flow-evidence
+          path: |
+            evidence/
+            build/app/outputs/
+          retention-days: 7

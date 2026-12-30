@@ -1,0 +1,22 @@
+name: Apple prepare/submit quitvaping
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [inspect, prepare, submit]
+        default: inspect
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+      REVENUECAT_DEV_KEY: ${{ secrets.REVENUECAT_DEV_KEY }}
+      RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip3 install --quiet cryptography
+      - run: python3 tools/apple_submit.py ${{ inputs.mode }}
