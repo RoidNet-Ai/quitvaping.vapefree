@@ -51,9 +51,9 @@ Future<void> initAds() async {
     await MobileAds.instance.updateRequestConfiguration(
       RequestConfiguration(
         maxAdContentRating: AdConfig.maxAdContentRating,
-        tagForChildDirectedTreatment: AdConfig.tagForChildDirectedTreatment
-            ? TagForChildDirectedTreatment.yes
-            : TagForChildDirectedTreatment.unspecified,
+        ageRestrictedTreatment: AdConfig.tagForChildDirectedTreatment
+            ? AgeRestrictedTreatment.child
+            : AgeRestrictedTreatment.unspecified,
       ),
     );
     await MobileAds.instance.initialize();
