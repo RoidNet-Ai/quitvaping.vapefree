@@ -23,6 +23,10 @@ jobs:
         run: |
           grep -q integration_test pubspec.yaml || sed -i '' 's/^dev_dependencies:/dev_dependencies:\n  integration_test:\n    sdk: flutter/' pubspec.yaml
           flutter pub get
+      # Prebuild BEFORE recording so the video never contains the
+      # multi-minute Xcode/SPM build (previous attempt recorded it).
+      - name: Prebuild simulator app (not recorded)
+        run: flutter build ios --simulator --debug --no-codesign --dart-define=RC_IOS_KEY=$RC_IOS_KEY
       - name: Record + run review flow
         run: |
           mkdir -p evidence
@@ -33,13 +37,10 @@ jobs:
           sleep 2
           kill -INT $REC || true
           wait $REC || true
-          ls -la evidence; ls -la build 2>/dev/null | head
-          find . -name '*.png' -newer pubspec.yaml | head -20
+          ls -la evidence
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: review-flow-evidence
-          path: |
-            evidence/
-            build/app/outputs/
+          path: evidence/
           retention-days: 7
