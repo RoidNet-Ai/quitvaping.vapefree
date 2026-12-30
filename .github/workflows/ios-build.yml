@@ -147,7 +147,25 @@ jobs:
           echo "== linked frameworks (ATT must be absent) =="
           otool -L "$APP/Runner" | tee "$RUNNER_TEMP/otool.txt"
           if grep -q "AppTrackingTransparency" "$RUNNER_TEMP/otool.txt"; then echo "::error::AppTrackingTransparency still linked"; exit 1; fi
-          echo "IPA_NO_ATT_OK"
+          echo "IPA_NO_ATT_LINK_OK"
+          python3 - "$APP" <<'PYEOF'
+          import os,sys
+          app=sys.argv[1]
+          pats=[b'AppTrackingTransparency',b'ATTrackingManager',b'requestTrackingAuthorization',b'NSUserTrackingUsageDescription']
+          for root,_,files in os.walk(app):
+              for fn in files:
+                  path=os.path.join(root,fn)
+                  try: data=open(path,'rb').read()
+                  except Exception: continue
+                  hits={p.decode():data.count(p) for p in pats if p in data}
+                  if hits: print('ATT_SCAN',os.path.relpath(path,app),hits)
+          appbin=open(os.path.join(app,'Frameworks','App.framework','App'),'rb').read()
+          ids=[b'com.roidnet.quitvaping.pro_weekly',b'com.roidnet.quitvaping.pro_monthly',b'com.roidnet.quitvaping.pro_yearly',b'com.roidnet.quitvaping.pro_yearly_welcome',b'com.roidnet.quitvaping.pro_lifetime',b'com.roidnet.quitvaping.remove_ads']
+          for i in ids:
+              print('PRODUCT_ID',i.decode(),appbin.count(i))
+              assert i in appbin, i
+          print('IPA_PRODUCT_IDS_OK')
+          PYEOF
       - name: Upload to App Store Connect
         if: inputs.upload == true
         env:
