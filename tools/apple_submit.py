@@ -35,37 +35,64 @@ elif MODE=='prepare':
  version()
  s,d=asc('GET',f'/v1/appStoreVersions/{VID}/appStoreReviewDetail'); print('notes len',len(d['data']['attributes'].get('notes') or ''))
 elif MODE=='submit':
- # cancel unresolved
- s,d=asc('GET',f'/v1/reviewSubmissions?filter[app]={AID}&limit=10')
+ # cancel unresolved AND empty ready drafts, wait COMPLETE
+ s,d=asc('GET',f'/v1/reviewSubmissions?filter[app]={AID}&limit=20')
  for x in d.get('data',[]):
-  if x['attributes'].get('state')=='UNRESOLVED_ISSUES':
-   print('cancel',x['id'])
-   s2,d2=asc('PATCH',f"/v1/reviewSubmissions/{x['id']}",{'data':{'type':'reviewSubmissions','id':x['id'],'attributes':{'canceled':True}}}); print(' cancel resp',s2,json.dumps(d2)[:400])
- for i in range(30):
-  s,d=asc('GET',f'/v1/reviewSubmissions?filter[app]={AID}&limit=10')
+  st=x['attributes'].get('state')
+  if st in ('UNRESOLVED_ISSUES','READY_FOR_REVIEW'):
+   s2,items_d=asc('GET',f"/v1/reviewSubmissions/{x['id']}/items?limit=50")
+   n=len(items_d.get('data',[]))
+   print('existing',x['id'],st,'items',n)
+   if st=='UNRESOLVED_ISSUES' or n==0:
+    s3,d3=asc('PATCH',f"/v1/reviewSubmissions/{x['id']}",{'data':{'type':'reviewSubmissions','id':x['id'],'attributes':{'canceled':True}}})
+    print(' cancel',x['id'],s3,json.dumps(d3)[:300])
+ for i in range(60):
+  s,d=asc('GET',f'/v1/reviewSubmissions?filter[app]={AID}&limit=20')
   states=[x['attributes'].get('state') for x in d.get('data',[])]
   print('states',states)
-  if 'UNRESOLVED_ISSUES' not in states: break
+  if not any(st in ('UNRESOLVED_ISSUES','CANCELING') for st in states): break
   time.sleep(10)
- # collect items
+ else:
+  raise SystemExit('old submission never COMPLETE')
+ def pick_version(path,label):
+  s,d=asc('GET',path)
+  print(label,'versions',s,[(v['id'],v['attributes']) for v in d.get('data',[])])
+  vs=d.get('data',[])
+  for pref in ('PREPARE_FOR_SUBMISSION','READY_FOR_REVIEW','WAITING_FOR_REVIEW'):
+   for v in vs:
+    if v['attributes'].get('state')==pref: return v['id']
+  return vs[0]['id'] if vs else None
  items=[('appStoreVersions',VID,'appStoreVersion')]
  s,d=asc('GET',f'/v1/apps/{AID}/inAppPurchasesV2?limit=50')
- for x in d['data']: items.append(('inAppPurchases',x['id'],'inAppPurchase'))
+ for x in d['data']:
+  vid=pick_version(f"/v2/inAppPurchases/{x['id']}/versions?limit=20",'iap '+x['id'])
+  assert vid,'no iap version '+x['id']
+  items.append(('inAppPurchaseVersions',vid,'inAppPurchaseVersion'))
  s,d=asc('GET',f'/v1/apps/{AID}/subscriptionGroups?limit=10')
  for g in d['data']:
-  items.append(('subscriptionGroups',g['id'],'subscriptionGroup'))
+  vid=pick_version(f"/v1/subscriptionGroups/{g['id']}/versions?limit=20",'group '+g['id'])
+  assert vid,'no group version'
+  items.append(('subscriptionGroupVersions',vid,'subscriptionGroupVersion'))
   s2,d2=asc('GET',f"/v1/subscriptionGroups/{g['id']}/subscriptions?limit=50")
-  for x in d2['data']: items.append(('subscriptions',x['id'],'subscription'))
+  for x in d2['data']:
+   vid=pick_version(f"/v1/subscriptions/{x['id']}/versions?limit=20",'sub '+x['id'])
+   assert vid,'no sub version '+x['id']
+   items.append(('subscriptionVersions',vid,'subscriptionVersion'))
  print('items',items)
+ assert len(items)==8,'expected 8 items got %d'%len(items)
  s,d=asc('POST','/v1/reviewSubmissions',{'data':{'type':'reviewSubmissions','attributes':{'platform':'IOS'},'relationships':{'app':{'data':{'type':'apps','id':AID}}}}})
- print('create submission',s,json.dumps(d)[:800]); sub=d['data']['id']; print('SUBMISSION',sub)
+ print('create submission',s,json.dumps(d)[:500]); assert s in (200,201),d
+ sub=d['data']['id']; print('SUBMISSION',sub)
  for typ,iid,rel in items:
   body={'data':{'type':'reviewSubmissionItems','relationships':{'reviewSubmission':{'data':{'type':'reviewSubmissions','id':sub}},rel:{'data':{'type':typ,'id':iid}}}}}
-  s,d=asc('POST','/v1/reviewSubmissionItems',body); print(' add',rel,iid,s,json.dumps(d)[:300])
+  s,d=asc('POST','/v1/reviewSubmissionItems',body); print(' add',rel,iid,s,json.dumps(d)[:400])
+  assert s in (200,201),d
  s,d=asc('PATCH',f'/v1/reviewSubmissions/{sub}',{'data':{'type':'reviewSubmissions','id':sub,'attributes':{'submitted':True}}})
- print('submitted patch',s,json.dumps(d)[:800])
- time.sleep(5)
+ print('submitted patch',s,json.dumps(d)[:800]); assert s==200,d
+ time.sleep(8)
  s,d=asc('GET',f'/v1/reviewSubmissions/{sub}'); print('readback',s,d['data']['attributes'])
- s,d=asc('GET',f'/v1/reviewSubmissions/{sub}/items?limit=50')
- for x in d.get('data',[]): print(' ITEM',x['id'],x['attributes'])
+ s,d=asc('GET',f'/v1/reviewSubmissions/{sub}/items?limit=50&include=appStoreVersion,inAppPurchaseVersion,subscriptionVersion,subscriptionGroupVersion')
+ for x in d.get('data',[]): print(' ITEM',x['id'],x['attributes'],json.dumps(x.get('relationships',{}))[:500])
  version()
+ s,d=asc('GET',f'/v1/appStoreVersions/{VID}/appStoreReviewDetail')
+ print('notes len',len((d.get('data') or {}).get('attributes',{}).get('notes') or ''))
