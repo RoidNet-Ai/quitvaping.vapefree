@@ -99,28 +99,35 @@ play_welcome(); apple_state('BEFORE'); rc_state('BEFORE')
 if MODE!='apply':
     sys.exit(0)
 
-# ---- Apply Play: standard regional prices converted from USD 14.99 ----
-s,conv=play('POST','/monetization/convertRegionPrices',{'price':TARGET})
-print('PLAY convertRegionPrices',s,json.dumps(conv)[:800])
-assert s<400,conv
-converted=conv.get('convertedRegionPrices',{})
+# ---- Apply Play: US 14.99 exact, other regions scaled by same ratio snapped to local price points (fleet-proven) ----
+def val(p): return int(p.get('units','0'))+p.get('nanos',0)/1e9
+def money(cur,v):
+    u=int(v); n=int(round((v-u)*1e9))
+    if n>=1000000000: u,n=u+1,n-1000000000
+    q={'currencyCode':cur,'units':str(u)}
+    if n: q['nanos']=n
+    return q
+ZERO_DECIMAL=('JPY','KRW','VND','IDR','CLP','COP','HUF','TWD','XOF','XAF','ISK','UGX','PYG','KHR','LAK','MMK')
+def snap(p,f):
+    cur=p['currencyCode']; v=val(p)*f
+    if cur in ZERO_DECIMAL:
+        v=round(v/100)*100 if v>=10000 else round(v/10)*10 if v>=1000 else round(v)
+    elif v>=10: v=round(v)-0.01
+    else: v=round(v,2)
+    return money(cur,max(v,0.01))
 s,sub=play('GET',f'/subscriptions/{PLAY_ID}'); assert s<400,sub
 for bp in sub.get('basePlans',[]):
     if bp.get('basePlanId')!='yearly': continue
-    new_configs=[]
-    for cfg in bp.get('regionalConfigs',[]):
-        region=cfg['regionCode']
-        price=(converted.get(region) or {}).get('price')
-        if price:
-            nc=dict(cfg); nc['price']=price; new_configs.append(nc)
-        else:
-            print('PLAY no converted price for',region,'keeping existing')
-            new_configs.append(cfg)
-    bp['regionalConfigs']=new_configs
-    if conv.get('convertedOtherRegionsPrice') and bp.get('otherRegionsConfig'):
-        bp['otherRegionsConfig']['price']=conv['convertedOtherRegionsPrice'].get('price',conv['convertedOtherRegionsPrice'])
+    rc={c['regionCode']:c for c in bp.get('regionalConfigs',[])}
+    old_us=val(rc['US']['price']); f=14.99/old_us
+    print('PLAY scale factor',f,'old US',old_us)
+    for code,cfg in rc.items():
+        cfg['price']=money('USD',14.99) if code=='US' else snap(cfg['price'],f)
+    o=bp.get('otherRegionsConfig') or {}
+    if o.get('usdPrice'): o['usdPrice']=snap(o['usdPrice'],f)
+    if o.get('eurPrice'): o['eurPrice']=snap(o['eurPrice'],f)
     bp.pop('state',None)
-rv=(sub.get('regionsVersion') or {}).get('version') or conv.get('regionVersion') or '2026/01'
+rv=(sub.get('regionsVersion') or {}).get('version') or '2026/01'
 mask=urllib.parse.quote('basePlans',safe='')
 s,d=play('PATCH',f'/subscriptions/{PLAY_ID}?updateMask={mask}&regionsVersion.version={urllib.parse.quote(str(rv))}',sub)
 print('PLAY patch regionsVersion',rv,s,json.dumps(d)[:1200])
