@@ -273,21 +273,45 @@ def close_paywall(what="paywall"):
     return els
 
 
+def find_icon(timeout=40):
+    """AX describe can time out right after boot/install (run
+    52937510423: first describe failed, fallback simctl launch never
+    brought the app front). Retry until the springboard answers."""
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        els = describe()
+        icon = find(els, "Quit Vaping")
+        if icon:
+            print("STEP springboard labels:",
+                  [label_of(e) for e in els if label_of(e)][:25],
+                  flush=True)
+            return icon
+        hold(1.5)
+    return []
+
+
 def main():
     idb("ui", "button", "HOME")
     hold(1.8)
-    els = describe()
-    print("STEP springboard labels:",
-          [label_of(e) for e in els if label_of(e)][:25], flush=True)
-    icon = find(els, "Quit Vaping")
+    icon = find_icon()
     start_recording()
     if icon:
         x, y = center(icon[0])
         tap_xy(x, y, settle=0.4, what="app icon Quit Vaping")
     else:
         print("STEP icon not found, launching by bundle id", flush=True)
-        run(["xcrun", "simctl", "launch", UDID, BUNDLE])
+        r = run(["xcrun", "simctl", "launch", UDID, BUNDLE])
+        print("STEP simctl launch rc=", r.returncode,
+              (r.stdout + r.stderr)[-300:], flush=True)
     hold(4.5)
+    # If still on the springboard, tap the icon once more.
+    els = describe()
+    if find(els, "Quit Vaping") and \
+            not find(els, "Your vape-free journey starts now"):
+        icon = find(els, "Quit Vaping")
+        x, y = center(icon[0])
+        tap_xy(x, y, settle=0.4, what="app icon Quit Vaping retry")
+        hold(4.5)
 
     # 1) Onboarding, five steps.
     els = checkpoint("Your vape-free journey starts now", timeout=45)
