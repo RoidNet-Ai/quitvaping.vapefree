@@ -107,65 +107,7 @@ class NoopPurchaseService implements PurchaseService {
   }
 
   @override
-  Future<List<Plan>> plans({String? offeringId}) async {
-    await _ensureStarted();
-    if (!_started) return const [];
-    final welcome = offeringId == welcomeOfferingId;
-    // One offering attempt only, then the direct StoreKit/Play fallback:
-    // a reviewer must see prices fast, never wait through retry loops.
-    try {
-      final plans = _forTest
-          ? await _testOfferings!(offeringId).timeout(
-              const Duration(seconds: 10),
-            )
-          : await _offeringPlans(offeringId).timeout(
-              const Duration(seconds: 10),
-            );
-      if (plans.isNotEmpty) return plans;
-    } catch (e) {
-      debugPrint('Offerings fetch failed, trying direct products: $e');
-    }
-    try {
-      return _forTest
-          ? await _testProducts!(welcome).timeout(
-              const Duration(seconds: 10),
-            )
-          : await _directPlans(welcome).timeout(
-              const Duration(seconds: 10),
-            );
-    } catch (e) {
-      debugPrint('Direct product fetch failed: $e');
-      return const [];
-    }
-  }
-
-  Future<List<Plan>> _offeringPlans(String? offeringId) async {
-    final all = await Purchases.getOfferings();
-    final offering = offeringId == null ? all.current : all.all[offeringId];
-    return <Plan>[
-      if (offering != null)
-        for (final pkg in offering.availablePackages)
-          if (_kind(pkg) case final kind?)
-            _planOf(pkg.storeProduct, kind, pkg),
-    ];
-  }
-
-  Future<List<Plan>> _directPlans(bool welcome) async {
-    final ids = welcome
-        ? const [proYearlyWelcomeProductId, proYearlyWelcomePlayProductId]
-        : allProductIds;
-    final products = await Purchases.getProducts(ids);
-    final seen = <PlanKind>{};
-    return [
-      for (final p in products)
-        if (_kindOfProductId(p.identifier) case final kind?)
-          if (welcome ||
-              kind != PlanKind.yearly ||
-              p.identifier == proYearlyProductId)
-            if (seen.add(kind)) _planOf(p, kind, p),
-    ];
-  }
-
+  Future<List<Plan>> plans({String? offeringId}) async => const [];
   @override
   Future<PurchaseOutcome> buy(Plan plan) async => PurchaseOutcome.failed;
   @override
@@ -365,44 +307,59 @@ class RevenueCatService implements PurchaseService {
     await _ensureStarted();
     if (!_started) return const [];
     final welcome = offeringId == welcomeOfferingId;
-    for (var attempt = 0; attempt < 3; attempt++) {
-      try {
-        final all = await Purchases.getOfferings()
-            .timeout(const Duration(seconds: 20));
-        final offering = offeringId == null ? all.current : all.all[offeringId];
-        final plans = <Plan>[
-          if (offering != null)
-            for (final pkg in offering.availablePackages)
-              if (_kind(pkg) case final kind?)
-                _planOf(pkg.storeProduct, kind, pkg),
-        ];
-        if (plans.isNotEmpty) return plans;
-      } catch (e) {
-        debugPrint('Offerings attempt $attempt failed: $e');
-      }
-      if (attempt < 2) {
-        await Future<void>.delayed(Duration(seconds: 2 * (attempt + 1)));
-      }
+    // One offering attempt only, then the direct StoreKit/Play fallback:
+    // a reviewer must see prices fast, never wait through retry loops.
+    try {
+      final plans = _forTest
+          ? await _testOfferings!(offeringId).timeout(
+              const Duration(seconds: 10),
+            )
+          : await _offeringPlans(offeringId).timeout(
+              const Duration(seconds: 10),
+            );
+      if (plans.isNotEmpty) return plans;
+    } catch (e) {
+      debugPrint('Offerings fetch failed, trying direct products: $e');
     }
     try {
-      final ids = welcome
-          ? const [proYearlyWelcomeProductId, proYearlyWelcomePlayProductId]
-          : allProductIds;
-      final products = await Purchases.getProducts(ids)
-          .timeout(const Duration(seconds: 20));
-      final seen = <PlanKind>{};
-      return [
-        for (final p in products)
-          if (_kindOfProductId(p.identifier) case final kind?)
-            if (welcome ||
-                kind != PlanKind.yearly ||
-                p.identifier == proYearlyProductId)
-              if (seen.add(kind)) _planOf(p, kind, p),
-      ];
+      return _forTest
+          ? await _testProducts!(welcome).timeout(
+              const Duration(seconds: 10),
+            )
+          : await _directPlans(welcome).timeout(
+              const Duration(seconds: 10),
+            );
     } catch (e) {
       debugPrint('Direct product fetch failed: $e');
       return const [];
     }
+  }
+
+  Future<List<Plan>> _offeringPlans(String? offeringId) async {
+    final all = await Purchases.getOfferings();
+    final offering = offeringId == null ? all.current : all.all[offeringId];
+    return <Plan>[
+      if (offering != null)
+        for (final pkg in offering.availablePackages)
+          if (_kind(pkg) case final kind?)
+            _planOf(pkg.storeProduct, kind, pkg),
+    ];
+  }
+
+  Future<List<Plan>> _directPlans(bool welcome) async {
+    final ids = welcome
+        ? const [proYearlyWelcomeProductId, proYearlyWelcomePlayProductId]
+        : allProductIds;
+    final products = await Purchases.getProducts(ids);
+    final seen = <PlanKind>{};
+    return [
+      for (final p in products)
+        if (_kindOfProductId(p.identifier) case final kind?)
+          if (welcome ||
+              kind != PlanKind.yearly ||
+              p.identifier == proYearlyProductId)
+            if (seen.add(kind)) _planOf(p, kind, p),
+    ];
   }
 
   @override
