@@ -65,20 +65,22 @@ jobs:
           idb connect "$UDID" || true
           idb list-targets || true
 
-      - name: Build app (simulator, profile; no DEBUG banner)
+      - name: Build app (simulator, debug, no DEBUG banner)
         env:
           RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
         run: |
           if [ -z "$RC_IOS_KEY" ]; then echo "::warning::RC_IOS_KEY secret is empty; paywall plans cannot load"; fi
-          # Debug builds show the red DEBUG banner (this app does not set
-          # debugShowCheckedModeBanner:false); profile has no banner.
-          if flutter build ios --simulator --profile --dart-define=RC_IOS_KEY="$RC_IOS_KEY"; then
-            echo "BUILD_MODE=profile"
-          else
-            echo "::warning::profile simulator build failed; falling back to debug (DEBUG banner will show)"
-            echo "BUILD_MODE=debug-fallback"
-            flutter build ios --simulator --debug --dart-define=RC_IOS_KEY="$RC_IOS_KEY"
-          fi
+          # Profile mode is not supported for simulators, and this app
+          # does not set debugShowCheckedModeBanner:false (the proven
+          # ekpssprep/series7 apps do), so a plain debug build shows the
+          # red DEBUG banner in every frame. Patch it off in the CI
+          # checkout only: the banner never exists in release builds, so
+          # the recording then matches the shipped UI. No app source is
+          # committed by this workflow.
+          grep -q debugShowCheckedModeBanner lib/app.dart || \
+            sed -i '' 's/return MaterialApp.router(/return MaterialApp.router(\n      debugShowCheckedModeBanner: false,/' lib/app.dart
+          grep -n debugShowCheckedModeBanner lib/app.dart
+          flutter build ios --simulator --debug --dart-define=RC_IOS_KEY="$RC_IOS_KEY"
           ls build/ios/iphonesimulator/Runner.app
 
       - name: Install app (fresh install, onboarding included)
