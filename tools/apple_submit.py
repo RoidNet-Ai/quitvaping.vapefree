@@ -34,10 +34,15 @@ elif MODE=='matrix':
     pp=(rel.get('subscriptionPricePoint',{}).get('data') or {}).get('id')
     print('APPLE_PRICE',name,(inc.get(pp) or {}).get('attributes'),p['attributes'])
  for iid,name in [('6839999925','pro_lifetime'),('6843436285','remove_ads')]:
-  s,d=asc('GET',f'/v2/inAppPurchases/{iid}/priceSchedule?include=manualPrices,automaticPrices,baseTerritory')
-  print('APPLE_IAP_SCHEDULE',name,s,json.dumps(d)[:2500])
- s,d=asc('GET',f'/v1/appAvailabilities?filter[app]={AID}&include=territoryAvailabilities&limit=5')
- print('AVAIL',s,json.dumps(d)[:3000])
+  for path in [f'/v2/inAppPurchases/{iid}/inAppPurchasePriceSchedule?include=manualPrices,automaticPrices,baseTerritory',
+               f'/v1/inAppPurchasePriceSchedules/{iid}?include=manualPrices,automaticPrices,baseTerritory']:
+   s,d=asc('GET',path); print('APPLE_IAP_SCHEDULE',name,path.split('?')[0],s,json.dumps(d)[:2500])
+   if s==200: break
+ for path in [f'/v2/appAvailabilities?filter[app]={AID}&limit=5',
+              f'/v1/apps/{AID}/appAvailabilityV2',
+              f'/v2/apps/{AID}/appAvailabilityV2?include=territoryAvailabilities']:
+  s,d=asc('GET',path); print('AVAIL',path,s,json.dumps(d)[:2500])
+  if s==200: break
  s,d=asc('GET',f'/v1/appStoreVersions/{VID}/appStoreReviewDetail')
  rd=(d.get('data') or {}).get('id'); print('RD',rd)
  if rd:
