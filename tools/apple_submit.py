@@ -38,7 +38,15 @@ elif MODE=='matrix':
                f'/v1/inAppPurchasePriceSchedules/{iid}?include=manualPrices,automaticPrices,baseTerritory']:
    s,d=asc('GET',path); print('APPLE_IAP_SCHEDULE',name,path.split('?')[0],s,json.dumps(d)[:2500])
    if s==200:
-    for x in d.get('included',[]): print('APPLE_IAP_INCLUDED',name,x['type'],x['id'],x.get('attributes'))
+    import base64 as b64mod
+    for x in d.get('included',[]):
+     if x['type']!='inAppPurchasePrices': continue
+     try: dec=json.loads(b64mod.urlsafe_b64decode(x['id']+'=='))
+     except Exception: dec={}
+     if dec.get('t')=='USA':
+      print('APPLE_IAP_USA',name,dec,x.get('attributes'))
+      s3,d3=asc('GET',f"/v1/inAppPurchasePricePoints/{dec.get('p')}")
+      print('APPLE_IAP_POINT',name,s3,(d3.get('data') or {}).get('attributes'))
     break
  for path in [f'/v2/appAvailabilities?filter[app]={AID}&limit=5',
               f'/v1/apps/{AID}/appAvailabilityV2',
@@ -48,6 +56,8 @@ elif MODE=='matrix':
    s2,d2=asc('GET',f'/v2/appAvailabilities/{AID}/territoryAvailabilities?limit=200')
    items=d2.get('data',[]); avail=[x for x in items if x.get('attributes',{}).get('available')]
    print('TERRITORIES',s2,'total',len(items),'available',len(avail))
+   for x in items:
+    if not x.get('attributes',{}).get('available'): print('TERRITORY_UNAVAILABLE',x['id'],x.get('attributes'),x.get('relationships'))
    break
  s,d=asc('GET',f'/v1/appStoreVersions/{VID}/appStoreReviewDetail')
  rd=(d.get('data') or {}).get('id'); print('RD',rd)
