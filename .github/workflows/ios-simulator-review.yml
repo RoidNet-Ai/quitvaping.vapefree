@@ -65,12 +65,20 @@ jobs:
           idb connect "$UDID" || true
           idb list-targets || true
 
-      - name: Build app (simulator, debug)
+      - name: Build app (simulator, profile; no DEBUG banner)
         env:
           RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
         run: |
           if [ -z "$RC_IOS_KEY" ]; then echo "::warning::RC_IOS_KEY secret is empty; paywall plans cannot load"; fi
-          flutter build ios --simulator --debug --dart-define=RC_IOS_KEY="$RC_IOS_KEY"
+          # Debug builds show the red DEBUG banner (this app does not set
+          # debugShowCheckedModeBanner:false); profile has no banner.
+          if flutter build ios --simulator --profile --dart-define=RC_IOS_KEY="$RC_IOS_KEY"; then
+            echo "BUILD_MODE=profile"
+          else
+            echo "::warning::profile simulator build failed; falling back to debug (DEBUG banner will show)"
+            echo "BUILD_MODE=debug-fallback"
+            flutter build ios --simulator --debug --dart-define=RC_IOS_KEY="$RC_IOS_KEY"
+          fi
           ls build/ios/iphonesimulator/Runner.app
 
       - name: Install app (fresh install, onboarding included)
