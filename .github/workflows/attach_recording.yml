@@ -1,0 +1,24 @@
+name: Attach review recording quitvaping
+on:
+  workflow_dispatch:
+    inputs:
+      video_ref:
+        description: Branch holding review-recording.mp4
+        default: ci/review-recording-video
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+      ASC_KEY_ID: XNCL6YSP92
+      ASC_ISSUER_ID: b2ce6a35-e81a-49bf-8d70-71266b8ae739
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.video_ref }}
+          path: video-branch
+          sparse-checkout: review-recording.mp4
+      - run: pip3 install --quiet cryptography
+      - run: ls -lh video-branch/review-recording.mp4 && python3 tools/attach_recording.py video-branch/review-recording.mp4
