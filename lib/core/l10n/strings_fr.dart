@@ -336,6 +336,7 @@ const Map<String, String> stringsFr = {
   'pwCtaTrial': 'Commencer l\'essai gratuit de {days} jours',
   'pwCtaBuy': 'Continuer',
   'pwRestore': 'Restaurer les achats',
+  'setRestoreSub': 'Déjà payé ? Récupère ton accès Pro.',
   'pwRestored': 'Votre accès Pro est de retour.',
   'pwNothingToRestore': 'Aucun achat précédent trouvé.',
   'pwFailed': 'L\'achat n\'a pas abouti. Réessayez.',

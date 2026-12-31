@@ -107,7 +107,65 @@ class NoopPurchaseService implements PurchaseService {
   }
 
   @override
-  Future<List<Plan>> plans({String? offeringId}) async => const [];
+  Future<List<Plan>> plans({String? offeringId}) async {
+    await _ensureStarted();
+    if (!_started) return const [];
+    final welcome = offeringId == welcomeOfferingId;
+    // One offering attempt only, then the direct StoreKit/Play fallback:
+    // a reviewer must see prices fast, never wait through retry loops.
+    try {
+      final plans = _forTest
+          ? await _testOfferings!(offeringId).timeout(
+              const Duration(seconds: 10),
+            )
+          : await _offeringPlans(offeringId).timeout(
+              const Duration(seconds: 10),
+            );
+      if (plans.isNotEmpty) return plans;
+    } catch (e) {
+      debugPrint('Offerings fetch failed, trying direct products: $e');
+    }
+    try {
+      return _forTest
+          ? await _testProducts!(welcome).timeout(
+              const Duration(seconds: 10),
+            )
+          : await _directPlans(welcome).timeout(
+              const Duration(seconds: 10),
+            );
+    } catch (e) {
+      debugPrint('Direct product fetch failed: $e');
+      return const [];
+    }
+  }
+
+  Future<List<Plan>> _offeringPlans(String? offeringId) async {
+    final all = await Purchases.getOfferings();
+    final offering = offeringId == null ? all.current : all.all[offeringId];
+    return <Plan>[
+      if (offering != null)
+        for (final pkg in offering.availablePackages)
+          if (_kind(pkg) case final kind?)
+            _planOf(pkg.storeProduct, kind, pkg),
+    ];
+  }
+
+  Future<List<Plan>> _directPlans(bool welcome) async {
+    final ids = welcome
+        ? const [proYearlyWelcomeProductId, proYearlyWelcomePlayProductId]
+        : allProductIds;
+    final products = await Purchases.getProducts(ids);
+    final seen = <PlanKind>{};
+    return [
+      for (final p in products)
+        if (_kindOfProductId(p.identifier) case final kind?)
+          if (welcome ||
+              kind != PlanKind.yearly ||
+              p.identifier == proYearlyProductId)
+            if (seen.add(kind)) _planOf(p, kind, p),
+    ];
+  }
+
   @override
   Future<PurchaseOutcome> buy(Plan plan) async => PurchaseOutcome.failed;
   @override
@@ -120,7 +178,36 @@ class RevenueCatService implements PurchaseService {
   RevenueCatService({String? androidKey, String? iosKey})
     : _key = defaultTargetPlatform == TargetPlatform.iOS
           ? (iosKey ?? _envIos)
-          : (androidKey ?? _envAndroid);
+          : (androidKey ?? _envAndroid),
+      _testConfigure = null,
+      _testCustomerInfo = null,
+      _testOfferings = null,
+      _testProducts = null,
+      _testRestore = null;
+
+  /// Test seam for the poison-init regression (Apple rejection 3): fakes the
+  /// SDK boundary so a getCustomerInfo failure after a successful configure
+  /// can be simulated without StoreKit.
+  @visibleForTesting
+  RevenueCatService.forTest({
+    required Future<void> Function() configure,
+    required Future<void> Function() customerInfo,
+    required Future<List<Plan>> Function(String? offeringId) offerings,
+    required Future<List<Plan>> Function(bool welcome) products,
+    required Future<bool> Function() restore,
+  }) : _key = 'test',
+       _testConfigure = configure,
+       _testCustomerInfo = customerInfo,
+       _testOfferings = offerings,
+       _testProducts = products,
+       _testRestore = restore;
+
+  final Future<void> Function()? _testConfigure;
+  final Future<void> Function()? _testCustomerInfo;
+  final Future<List<Plan>> Function(String? offeringId)? _testOfferings;
+  final Future<List<Plan>> Function(bool welcome)? _testProducts;
+  final Future<bool> Function()? _testRestore;
+  bool get _forTest => _testConfigure != null;
 
   // Both define names are accepted: RC_ANDROID_KEY / RC_IOS_KEY (repo secrets)
   // and the older REVENUECAT_ANDROID_KEY / REVENUECAT_IOS_KEY.
@@ -140,10 +227,11 @@ class RevenueCatService implements PurchaseService {
 
   @override
   bool get configured =>
-      _key.isNotEmpty &&
-      !kIsWeb &&
-      (defaultTargetPlatform == TargetPlatform.android ||
-          defaultTargetPlatform == TargetPlatform.iOS);
+      _forTest ||
+      (_key.isNotEmpty &&
+          !kIsWeb &&
+          (defaultTargetPlatform == TargetPlatform.android ||
+              defaultTargetPlatform == TargetPlatform.iOS));
 
   bool _isPro(CustomerInfo info) =>
       info.entitlements.active.containsKey(proEntitlement);
@@ -175,22 +263,44 @@ class RevenueCatService implements PurchaseService {
     if (_started) return Future.value();
     return _initFuture ??= () async {
       try {
-        await Purchases.configure(PurchasesConfiguration(_key))
-            .timeout(const Duration(seconds: 20));
-        _started = true;
-        void apply(CustomerInfo i) {
-          _onPro?.call(_isPro(i));
-          _onNoAds?.call(_hasNoAds(i));
+        if (_forTest) {
+          await _testConfigure!().timeout(const Duration(seconds: 20));
+        } else {
+          await Purchases.configure(PurchasesConfiguration(_key))
+              .timeout(const Duration(seconds: 20));
         }
-        Purchases.addCustomerInfoUpdateListener(apply);
-        apply(await Purchases.getCustomerInfo()
-            .timeout(const Duration(seconds: 15)));
       } catch (e) {
-        debugPrint('Purchases init failed: $e');
-        _started = false;
+        // Only a configure failure may be retried by the next caller.
+        debugPrint('Purchases configure failed: $e');
         _initFuture = null;
         _onPro?.call(false);
         _onNoAds?.call(false);
+        return;
+      }
+      // Configured. From here nothing may unset _started: a slow or failed
+      // getCustomerInfo must never poison plans()/restore() (Apple
+      // rejection 3: empty paywall, dead Restore, dead Close).
+      _started = true;
+      void apply(CustomerInfo i) {
+        _onPro?.call(_isPro(i));
+        _onNoAds?.call(_hasNoAds(i));
+      }
+
+      try {
+        if (_forTest) {
+          await _testCustomerInfo!().timeout(const Duration(seconds: 15));
+        } else {
+          Purchases.addCustomerInfoUpdateListener(apply);
+          apply(
+            await Purchases.getCustomerInfo().timeout(
+              const Duration(seconds: 15),
+            ),
+          );
+        }
+      } catch (e) {
+        // Entitlements still arrive via the update listener; plans and
+        // restore proceed regardless.
+        debugPrint('getCustomerInfo failed (SDK stays configured): $e');
       }
     }();
   }
@@ -326,9 +436,13 @@ class RevenueCatService implements PurchaseService {
 
   @override
   Future<bool> restore() async {
+    await _ensureStarted();
     if (!_started) return false;
     try {
-      final info = await Purchases.restorePurchases();
+      if (_forTest) return await _testRestore!();
+      final info = await Purchases.restorePurchases().timeout(
+        const Duration(seconds: 30),
+      );
       return _isPro(info) || _hasNoAds(info);
     } catch (e) {
       debugPrint('Restore failed: $e');

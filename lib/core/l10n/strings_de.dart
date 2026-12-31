@@ -338,6 +338,7 @@ const Map<String, String> stringsDe = {
   'pwCtaTrial': '{days} Tage gratis testen',
   'pwCtaBuy': 'Weiter',
   'pwRestore': 'Käufe wiederherstellen',
+  'setRestoreSub': 'Schon bezahlt? Hole deinen Pro-Zugang zurück.',
   'pwRestored': 'Dein Pro-Zugang ist wieder da.',
   'pwNothingToRestore': 'Keine früheren Käufe gefunden.',
   'pwFailed': 'Der Kauf wurde nicht abgeschlossen. Bitte versuche es erneut.',

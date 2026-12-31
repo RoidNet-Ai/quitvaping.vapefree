@@ -37,6 +37,10 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
         () => ref.read(appProvider.notifier).markPaywall(widget.trigger),
       );
     }
+    // Prefetch the welcome offer so Close never waits on the network.
+    if (!_welcome && !ref.read(appProvider).paywallShown.containsKey('welcome')) {
+      Future.microtask(() => ref.read(plansProvider(true).future));
+    }
   }
 
   String _money(double v, Plan p) {
@@ -55,7 +59,10 @@ class _PaywallPageState extends ConsumerState<PaywallPage> {
     // offer goes back home. If no discount plans load, close normally
     // and offer again next time (welcome is only marked when shown).
     if (!_welcome && !app.paywallShown.containsKey('welcome')) {
-      final welcome = await ref.read(plansProvider(true).future);
+      // Close must always respond: cap the welcome wait at 3 seconds.
+      final welcome = await ref
+          .read(plansProvider(true).future)
+          .timeout(const Duration(seconds: 3), onTimeout: () => const <Plan>[]);
       if (!mounted) return;
       if (welcome.isNotEmpty) {
         context.pushReplacement('/paywall?t=welcome');
