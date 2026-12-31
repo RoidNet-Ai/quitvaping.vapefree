@@ -97,6 +97,7 @@ class QuitVapingApp extends ConsumerWidget {
     const accent = AppColors.seed;
 
     return MaterialApp.router(
+      debugShowCheckedModeBanner: false,
       routerConfig: _router,
       onGenerateTitle: (context) => context.tr('appName'),
       locale: locale,

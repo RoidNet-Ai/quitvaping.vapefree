@@ -4,7 +4,7 @@ on:
     inputs:
       mode:
         type: choice
-        options: [inspect, prepare, submit]
+        options: [inspect, prepare, matrix, submit]
         default: inspect
 jobs:
   run:

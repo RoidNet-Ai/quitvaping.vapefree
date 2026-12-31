@@ -18,6 +18,17 @@ import '../../core/store/app_store.dart';
 class SettingsPage extends ConsumerWidget {
   const SettingsPage({super.key});
 
+  Future<void> _restore(BuildContext context, WidgetRef ref) async {
+    final ok = await ref.read(purchaseServiceProvider).restore();
+    if (!context.mounted) return;
+    if (ok) ref.read(proProvider.notifier).set(true);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(context.tr(ok ? 'pwRestored' : 'pwNothingToRestore')),
+      ),
+    );
+  }
+
   Future<void> _open(String url) async {
     await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
   }
@@ -112,6 +123,14 @@ class SettingsPage extends ConsumerWidget {
                             : 'https://play.google.com/store/account/subscriptions',
                       )
                     : context.push('/paywall?t=settings'),
+              ),
+            if (ref.watch(purchaseServiceProvider).configured)
+              ListTile(
+                leading: const Icon(Icons.restore_rounded),
+                title: Text(context.tr('pwRestore')),
+                subtitle: Text(context.tr('setRestoreSub')),
+                trailing: const Icon(Icons.chevron_right_rounded),
+                onTap: () => _restore(context, ref),
               ),
             header(context.tr('sectionJourney')),
             ListTile(

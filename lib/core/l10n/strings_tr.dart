@@ -335,6 +335,7 @@ const Map<String, String> stringsTr = {
   'pwCtaTrial': '{days} gün ücretsiz denemeyi başlat',
   'pwCtaBuy': 'Devam et',
   'pwRestore': 'Satın alımları geri yükle',
+  'setRestoreSub': 'Daha önce ödedin mi? Pro erişimini geri getir.',
   'pwRestored': 'Pro erişimin geri geldi.',
   'pwNothingToRestore': 'Önceki bir satın alım bulunamadı.',
   'pwFailed': 'Satın alma tamamlanmadı. Lütfen tekrar dene.',

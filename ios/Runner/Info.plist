@@ -226,10 +226,6 @@
 		<string>de</string>
 		<string>fr</string>
 	</array>
-	<key>FIREBASE_ANALYTICS_COLLECTION_ENABLED</key>
-	<false/>
-	<key>FirebaseCrashlyticsCollectionEnabled</key>
-	<false/>
 	<key>CFBundleName</key>
 	<string>Quit Vaping</string>
 	<key>CFBundlePackageType</key>

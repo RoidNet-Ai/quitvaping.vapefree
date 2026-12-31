@@ -20,10 +20,55 @@ if MODE=='inspect':
  s,d=asc('GET',f'/v1/appStoreVersions/{VID}/appStoreReviewDetail')
  print('reviewDetail',s,json.dumps(d)[:2000])
  s,d=asc('GET',f'/v1/apps/{AID}/ageRatingDeclaration'); print('age',s,json.dumps(d)[:2000])
+elif MODE=='matrix':
+ # Read-only: US price of every Apple product + availability + attachments.
+ import urllib.parse
+ subs=[('6840000989','pro_weekly'),('6840001287','pro_monthly'),('6840001200','pro_yearly'),('6840001475','pro_yearly_welcome')]
+ for sid,name in subs:
+  s,d=asc('GET',f'/v1/subscriptions/{sid}/prices?include=subscriptionPricePoint,territory&limit=200')
+  inc={x['id']:x for x in d.get('included',[])}
+  for p in d.get('data',[]):
+   rel=p.get('relationships',{})
+   terr=(rel.get('territory',{}).get('data') or {}).get('id')
+   if terr=='USA':
+    pp=(rel.get('subscriptionPricePoint',{}).get('data') or {}).get('id')
+    print('APPLE_PRICE',name,(inc.get(pp) or {}).get('attributes'),p['attributes'])
+ for iid,name in [('6839999925','pro_lifetime'),('6843436285','remove_ads')]:
+  for path in [f'/v2/inAppPurchases/{iid}/inAppPurchasePriceSchedule?include=manualPrices,automaticPrices,baseTerritory',
+               f'/v1/inAppPurchasePriceSchedules/{iid}?include=manualPrices,automaticPrices,baseTerritory']:
+   s,d=asc('GET',path); print('APPLE_IAP_SCHEDULE',name,path.split('?')[0],s,json.dumps(d)[:2500])
+   if s==200:
+    import base64 as b64mod
+    for x in d.get('included',[]):
+     if x['type']!='inAppPurchasePrices': continue
+     try: dec=json.loads(b64mod.urlsafe_b64decode(x['id']+'=='))
+     except Exception: dec={}
+     if dec.get('t')=='USA':
+      print('APPLE_IAP_USA',name,dec,x.get('attributes'))
+      s3,d3=asc('GET',f"/v1/inAppPurchasePricePoints/{dec.get('p')}")
+      print('APPLE_IAP_POINT',name,s3,(d3.get('data') or {}).get('attributes'))
+    break
+ for path in [f'/v2/appAvailabilities?filter[app]={AID}&limit=5',
+              f'/v1/apps/{AID}/appAvailabilityV2',
+              f'/v2/apps/{AID}/appAvailabilityV2?include=territoryAvailabilities']:
+  s,d=asc('GET',path); print('AVAIL',path,s,json.dumps(d)[:1200])
+  if s==200:
+   s2,d2=asc('GET',f'/v2/appAvailabilities/{AID}/territoryAvailabilities?limit=200')
+   items=d2.get('data',[]); avail=[x for x in items if x.get('attributes',{}).get('available')]
+   print('TERRITORIES',s2,'total',len(items),'available',len(avail))
+   for x in items:
+    if not x.get('attributes',{}).get('available'): print('TERRITORY_UNAVAILABLE',x['id'],x.get('attributes'),x.get('relationships'))
+   break
+ s,d=asc('GET',f'/v1/appStoreVersions/{VID}/appStoreReviewDetail')
+ rd=(d.get('data') or {}).get('id'); print('RD',rd)
+ if rd:
+  s,d=asc('GET',f'/v1/appStoreReviewDetails/{rd}/appStoreReviewAttachments?limit=20')
+  print('ATTACHMENTS',s,json.dumps(d)[:2000])
+ version()
 elif MODE=='prepare':
- # attach build 13, notes, release type
- bs=[b for b in builds() if b['attributes'].get('version')=='13' and b['attributes'].get('processingState')=='VALID']
- assert bs,'build 13 VALID not found'
+ # attach build 14, versionString 1.1.2, notes, release type. NO submit.
+ bs=[b for b in builds() if b['attributes'].get('version')=='14' and b['attributes'].get('processingState')=='VALID']
+ assert bs,'build 14 VALID not found'
  bid=bs[0]['id']; print('attach',bid)
  s,d=asc('PATCH',f'/v1/appStoreVersions/{VID}/relationships/build',{'data':{'type':'builds','id':bid}}); print('attach resp',s,json.dumps(d)[:500])
  notes=open('docs/store/app-review-notes.txt').read()
@@ -31,7 +76,7 @@ elif MODE=='prepare':
  rd=d['data']; print('rd',rd['id'],rd['attributes'])
  attrs=dict(rd['attributes']); attrs['notes']=notes
  s,d=asc('PATCH',f"/v1/appStoreReviewDetails/{rd['id']}",{'data':{'type':'appStoreReviewDetails','id':rd['id'],'attributes':attrs}}); print('notes patch',s)
- s,d=asc('PATCH',f'/v1/appStoreVersions/{VID}',{'data':{'type':'appStoreVersions','id':VID,'attributes':{'releaseType':'AFTER_APPROVAL'}}}); print('releaseType',s)
+ s,d=asc('PATCH',f'/v1/appStoreVersions/{VID}',{'data':{'type':'appStoreVersions','id':VID,'attributes':{'releaseType':'AFTER_APPROVAL','versionString':'1.1.2'}}}); print('releaseType+versionString',s,json.dumps(d)[:600])
  version()
  s,d=asc('GET',f'/v1/appStoreVersions/{VID}/appStoreReviewDetail'); print('notes len',len(d['data']['attributes'].get('notes') or ''))
 elif MODE=='submit':
