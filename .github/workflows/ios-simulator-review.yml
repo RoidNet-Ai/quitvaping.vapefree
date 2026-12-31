@@ -1,46 +1,147 @@
 name: iOS simulator review flow quitvaping
-on: workflow_dispatch
+
+# App Review screen recording (Guideline 2.1), proven external-drive
+# method ported from ekpssprep/series7series63 (frame-checked
+# 2026-12-13): build + install the .app on the simulator, drive it from
+# OUTSIDE with idb taps/swipes (.github/ci/drive_walk_quitvaping.py)
+# while `xcrun simctl io recordVideo` records the SAME UDID. No
+# integration test inside the app: run 52720235931 (flutter test)
+# recorded 291s of Home Screen while the test passed, because the
+# Xcode test harness launches the app on a cloned destination, not the
+# recorded simulator.
+#
+# Ad hosts are blocked so the UMP consent form never loads; RevenueCat
+# stays reachable so the paywall can load real plans/prices. This app
+# has no ATT prompt and does not track.
+#
+# This workflow only produces the artifact (video + frames + log). It
+# submits nothing and sends nothing: frames are inspected first.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
 jobs:
-  sim:
+  record:
     runs-on: macos-latest
     timeout-minutes: 45
-    env:
-      RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
           cache: true
+
+      - name: Pub get
+        run: flutter pub get
+
+      - name: Block ad hosts (not RevenueCat)
+        run: |
+          sudo sh -c 'printf "127.0.0.1 googleads.g.doubleclick.net\n127.0.0.1 pagead2.googlesyndication.com\n127.0.0.1 googleads4.g.doubleclick.net\n127.0.0.1 www.googleadservices.com\n127.0.0.1 admob-gmats.uc.r.appspot.com\n127.0.0.1 fundingchoicesmessages.google.com\n" >> /etc/hosts'
+
       - name: Boot iPhone simulator
         run: |
-          xcrun simctl list devices available | head -40
-          UDID=$(xcrun simctl list devices available | grep -E 'iPhone 1[6-9]' | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          UDID=$(xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -1 | sed -E 's/^ *(.*) \(([0-9A-F-]{36})\).*/\2/')
           echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl list devices available | grep -E "iPhone [0-9]+ Pro Max" | tail -1
           xcrun simctl boot "$UDID" || true
-          xcrun simctl bootstatus "$UDID" -b
-      - name: Add integration_test dev dependency
+          xcrun simctl bootstatus "$UDID" -b || sleep 30
+          xcrun simctl privacy "$UDID" grant notifications com.roidnet.quitvaping.vapefree || true
+          xcrun simctl status_bar "$UDID" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
+
+      - name: Install idb (external tap/swipe driver)
         run: |
-          grep -q integration_test pubspec.yaml || sed -i '' 's/^dev_dependencies:/dev_dependencies:\n  integration_test:\n    sdk: flutter/' pubspec.yaml
-          flutter pub get
-      # Prebuild BEFORE recording so the video never contains the
-      # multi-minute Xcode/SPM build (previous attempt recorded it).
-      - name: Prebuild simulator app (not recorded)
-        run: flutter build ios --simulator --debug --no-codesign --dart-define=RC_IOS_KEY=$RC_IOS_KEY
-      - name: Record + run review flow
+          brew tap facebook/fb
+          brew trust facebook/fb || brew trust --formula facebook/fb/idb-companion || true
+          brew install idb-companion
+          pip3 install --quiet fb-idb || pip3 install --quiet --break-system-packages fb-idb
+          which idb idb_companion
+          idb connect "$UDID" || true
+          idb list-targets || true
+
+      - name: Build app (simulator, debug, no DEBUG banner)
+        env:
+          RC_IOS_KEY: ${{ secrets.RC_IOS_KEY }}
         run: |
-          mkdir -p evidence
-          xcrun simctl io "$UDID" recordVideo --codec=h264 evidence/review-flow.mp4 &
-          REC=$!
-          sleep 2
-          flutter test integration_test/review_flow_test.dart -d "$UDID" --dart-define=RC_IOS_KEY=$RC_IOS_KEY 2>&1 | tee evidence/test.log || true
-          sleep 2
-          kill -INT $REC || true
-          wait $REC || true
-          ls -la evidence
+          if [ -z "$RC_IOS_KEY" ]; then echo "::warning::RC_IOS_KEY secret is empty; paywall plans cannot load"; fi
+          # Profile mode is not supported for simulators, and this app
+          # does not set debugShowCheckedModeBanner:false (the proven
+          # ekpssprep/series7 apps do), so a plain debug build shows the
+          # red DEBUG banner in every frame. Patch it off in the CI
+          # checkout only: the banner never exists in release builds, so
+          # the recording then matches the shipped UI. No app source is
+          # committed by this workflow.
+          grep -q debugShowCheckedModeBanner lib/app.dart || \
+            sed -i '' 's/return MaterialApp.router(/return MaterialApp.router(\n      debugShowCheckedModeBanner: false,/' lib/app.dart
+          grep -n debugShowCheckedModeBanner lib/app.dart
+          flutter build ios --simulator --debug --dart-define=RC_IOS_KEY="$RC_IOS_KEY"
+          ls build/ios/iphonesimulator/Runner.app
+
+      - name: Install app (fresh install, onboarding included)
+        run: |
+          xcrun simctl install "$UDID" build/ios/iphonesimulator/Runner.app
+          xcrun simctl privacy "$UDID" grant notifications com.roidnet.quitvaping.vapefree || true
+          xcrun simctl terminate "$UDID" com.roidnet.quitvaping.vapefree || true
+
+      - name: Record externally-driven walk
+        run: |
+          set -o pipefail
+          mkdir -p out
+          rm -f /tmp/review_raw.mov
+          set +e
+          WALK_OUT=out python3 .github/ci/drive_walk_quitvaping.py 2>&1 | tee out/walk.log
+          WALK_RC=${PIPESTATUS[0]}
+          set -e
+          echo "walk rc=$WALK_RC"
+          ls -la /tmp/review_raw.mov || true
+          cp /tmp/review_raw.mov out/review_raw.mov || true
+          grep -E "STEP|PAYWALL|FATAL" out/walk.log || true
+          if [ "$WALK_RC" != "0" ]; then echo "::error::walk failed rc=$WALK_RC"; exit 1; fi
+
+      - name: Compress, verify, extract frames
+        if: always()
+        run: |
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          if [ ! -f /tmp/review_raw.mov ]; then echo "no raw video"; ls -la out/ || true; exit 0; fi
+          RAW_DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 /tmp/review_raw.mov)
+          echo "raw duration=$RAW_DUR"
+          REC_MS=$(grep -oE "REC_START_EPOCH=[0-9.]+" out/walk.log | tail -1 | cut -d= -f2)
+          END_MS=$(grep -oE "END_EPOCH=[0-9.]+" out/walk.log | tail -1 | cut -d= -f2)
+          echo "rec=$REC_MS end=$END_MS"
+          if [ -n "$REC_MS" ] && [ -n "$END_MS" ]; then
+            CLIP_END=$(python3 -c "print(f'{float(\"$END_MS\")-float(\"$REC_MS\")+2:.2f}')")
+          else
+            CLIP_END="$RAW_DUR"
+          fi
+          python3 .github/ci/freeze_trim.py /tmp/review_raw.mov out/quitvaping-review-simulator.mp4 0 "$CLIP_END"
+          DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 out/quitvaping-review-simulator.mp4)
+          SIZE=$(stat -f%z out/quitvaping-review-simulator.mp4)
+          echo "VIDEO duration=${DUR}s size=${SIZE} bytes"
+          ffprobe -v error -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 out/quitvaping-review-simulator.mp4
+          python3 - "$DUR" <<'PY'
+          import subprocess, sys
+          dur = float(sys.argv[1])
+          times = [0.5, 5, 15, dur / 2, max(0, dur - 6), max(0, dur - 0.7)]
+          names = ["frame-first.jpg", "frame-5s.jpg", "frame-15s.jpg",
+                   "frame-mid.jpg", "frame-penult.jpg", "frame-last.jpg"]
+          for t, name in zip(times, names):
+              subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", str(t),
+                              "-i", "out/quitvaping-review-simulator.mp4",
+                              "-frames:v", "1", f"out/{name}"], check=False)
+              print(name, round(t, 1))
+          PY
+          ls -la out/
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: review-flow-evidence
-          path: evidence/
-          retention-days: 7
+          name: quitvaping-review-video
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
