@@ -11,7 +11,6 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../core/config/app_config.dart';
 import '../../core/l10n/strings.dart';
 import '../../core/purchases/pro.dart';
-import '../../core/purchases/purchase_service.dart';
 import '../../core/reminders.dart';
 import '../../core/risk.dart';
 import '../../core/store/app_store.dart';

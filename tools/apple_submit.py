@@ -37,12 +37,18 @@ elif MODE=='matrix':
   for path in [f'/v2/inAppPurchases/{iid}/inAppPurchasePriceSchedule?include=manualPrices,automaticPrices,baseTerritory',
                f'/v1/inAppPurchasePriceSchedules/{iid}?include=manualPrices,automaticPrices,baseTerritory']:
    s,d=asc('GET',path); print('APPLE_IAP_SCHEDULE',name,path.split('?')[0],s,json.dumps(d)[:2500])
-   if s==200: break
+   if s==200:
+    for x in d.get('included',[]): print('APPLE_IAP_INCLUDED',name,x['type'],x['id'],x.get('attributes'))
+    break
  for path in [f'/v2/appAvailabilities?filter[app]={AID}&limit=5',
               f'/v1/apps/{AID}/appAvailabilityV2',
               f'/v2/apps/{AID}/appAvailabilityV2?include=territoryAvailabilities']:
-  s,d=asc('GET',path); print('AVAIL',path,s,json.dumps(d)[:2500])
-  if s==200: break
+  s,d=asc('GET',path); print('AVAIL',path,s,json.dumps(d)[:1200])
+  if s==200:
+   s2,d2=asc('GET',f'/v2/appAvailabilities/{AID}/territoryAvailabilities?limit=200')
+   items=d2.get('data',[]); avail=[x for x in items if x.get('attributes',{}).get('available')]
+   print('TERRITORIES',s2,'total',len(items),'available',len(avail))
+   break
  s,d=asc('GET',f'/v1/appStoreVersions/{VID}/appStoreReviewDetail')
  rd=(d.get('data') or {}).get('id'); print('RD',rd)
  if rd:
